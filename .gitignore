@@ -3,6 +3,7 @@ node_modules
 
 # output
 src/_win7-layer.scss
+src/_fonts.scss
 out
 dist
 *.tgz
