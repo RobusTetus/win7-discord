@@ -1,0 +1,131 @@
+// ============================================================================
+// Windows 7 Aero — Glass add-on (win7-aero-glass.css)
+//
+// Enable this IN ADDITION to win7-aero.css, and only together with
+// Vencord Settings → "Enable window transparency" (restart Vesktop after).
+// It makes the window frame (title bar, server rail, app background) real
+// translucent Aero glass, while the client panes (channels, chat, members)
+// stay mostly opaque for readability — exactly how Windows 7 did it.
+//
+// Blur behind the window is done by your compositor, not CSS:
+//   KDE Plasma : install the "Better Blur" (kwin-effects-forceblur) effect
+//                and add `vesktop` to its window-class list
+//   GNOME      : Blur my Shell → Applications → whitelist Vesktop
+//   Windows    : use Vesktop's Transparency Options → Acrylic / Mica instead
+//
+// Tuning: override these in QuickCSS, e.g.
+//   :root {
+//     --w7a-glass-tint: rgba(255, 120, 180, 0.3);  // frame colour (Win7 "Color and Appearance")
+//     --w7a-pane-alpha: 70%;                       // channel list + member list opacity
+//     --w7a-client-alpha: 85%;                     // chat / page opacity
+//   }
+// ============================================================================
+
+@use "variables" as *;
+
+// Two IDs of specificity: beats the main theme's palettes (one ID) no matter
+// which order Vencord loads the two files in.
+$light: ":is(:root:not(.theme-dark, .theme-darker, .theme-midnight), .theme-light):not(#w7-never):not(#w7-glass)";
+$dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never):not(#w7-glass)";
+
+// Pane colours at the configurable opacities
+@function client($color) {
+  @return color-mix(in srgb, #{$color} var(--w7a-client-alpha), transparent);
+}
+
+@function pane($color) {
+  @return color-mix(in srgb, #{$color} var(--w7a-pane-alpha), transparent);
+}
+
+// ---------------------------------------------------------------------------
+// Light — Windows 7 default "Sky" glass
+// ---------------------------------------------------------------------------
+#{$light} {
+  --w7a-glass-tint: rgba(110, 165, 225, 0.3);
+  --w7a-pane-alpha: 74%;
+  --w7a-client-alpha: 86%;
+
+  --w7a-app-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.04) 60px, rgba(255, 255, 255, 0) 200px),
+    var(--w7a-glass-tint);
+  // Title bar / headers: just the glossy sheen, the frame tint shows through
+  --w7a-glass:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.1) 46%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(255, 255, 255, 0.08) 100%);
+  --w7a-glass-border: rgba(40, 70, 100, 0.45);
+  --w7a-guilds-bg: transparent;
+  --w7a-pane-border: rgba(40, 70, 100, 0.4);
+  --w7a-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.4) 100%);
+
+  --w7a-sidebar-bg: #{pane(#f0f4f8)};
+  --w7a-window-bg: #{client(#ffffff)};
+  --w7a-chat-bg: #{client(#ffffff)};
+  --w7a-members-bg: #{pane(#f6f9fc)};
+}
+
+// ---------------------------------------------------------------------------
+// Dark — smoked glass (Windows 7 "Twilight" / taskbar)
+// ---------------------------------------------------------------------------
+#{$dark} {
+  --w7a-glass-tint: rgba(12, 22, 34, 0.4);
+  --w7a-pane-alpha: 72%;
+  --w7a-client-alpha: 84%;
+
+  --w7a-app-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.02) 60px, rgba(255, 255, 255, 0) 200px),
+    var(--w7a-glass-tint);
+  --w7a-glass:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.06) 46%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(255, 255, 255, 0.06) 100%);
+  --w7a-glass-border: rgba(0, 0, 0, 0.55);
+  --w7a-guilds-bg: transparent;
+  --w7a-pane-border: rgba(0, 0, 0, 0.5);
+  --w7a-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(20, 30, 42, 0.6);
+
+  --w7a-sidebar-bg: #{pane(#17212b)};
+  --w7a-window-bg: #{client(#18212b)};
+  --w7a-chat-bg: #{client(#18212b)};
+  --w7a-members-bg: #{pane(#16202a)};
+}
+
+// ---------------------------------------------------------------------------
+// Both modes: let the desktop through the window background
+// ---------------------------------------------------------------------------
+:is(:root, .theme-light, .theme-dark, .theme-darker, .theme-midnight):not(#w7-never):not(#w7-glass) {
+  --app-frame-background: transparent;
+}
+
+html,
+body {
+  background: transparent !important;
+}
+
+// Everything between #app-mount and the panes must stay transparent so the
+// frame tint (painted once by #app-mount) isn't stacked several times.
+#app-mount :is(
+  #{cls(appMount)},
+  #{cls(app)},
+  #{cls(layers)},
+  #{cls(baseLayer)},
+  #{cls(container)}:has(> #{cls(base)}),
+  #{cls(base)}:has(> #{cls(content)}),
+  #{cls(content)}:has(> #{cls(sidebar)})
+) {
+  background: transparent !important;
+}
+
+// Guild rail and title bar sit directly on the glass
+#app-mount #{cls(guilds)} #{cls(tree)} {
+  background: transparent !important;
+}
+
+// Title text on glass gets the classic Windows 7 glow halo for legibility
+#app-mount #{cls(base)} > #{cls(bar)} {
+  text-shadow: var(--w7a-glass-glow);
+}
