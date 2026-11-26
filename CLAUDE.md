@@ -10,8 +10,8 @@ pixi run build        # or: bun install && bun run build
 ```
 
 `build.js` does three things:
-1. Wraps `node_modules/7.css/dist/7.css` into `src/_win7-layer.scss` (`@layer win7`). That file is **generated and gitignored**, so never edit it.
-2. Compiles `src/theme.scss` into `theme.css` (about 145 KB, mostly inlined 7.css with base64 assets).
+1. Wraps `node_modules/7.css/dist/7.css` into `src/_win7-layer.scss` (`@layer win7`), and embeds `fonts/selawik/*.woff2` into `src/_fonts.scss`. Both files are **generated and gitignored**, so never edit them.
+2. Compiles `src/theme.scss` into `theme.css` (about 220 KB, mostly inlined 7.css and the Selawik font as base64).
 3. Compiles `src/glass.scss` into `win7-aero-glass.css` (optional add-on).
 
 Vencord metadata headers (`@name`, `@version`) live in `build.js` as `VENCORD_HEADER` / `GLASS_HEADER`. Bump both versions together.
@@ -55,7 +55,7 @@ Cascade order (lowest to highest): `@layer win7` (7.css), then `@layer win7-isol
 - Push buttons are always drawn **unfocused**: no cyan default-button glow and no focus rectangle, even on primary actions.
 - Button state animation: CSS can't interpolate gradients, so the face is built from `@property`-registered colours (`--w7b-c1..c4`, `--w7b-split`, registered in `_controls.scss`) that get animated. Per-state stops are `--w7a-btn-{n,h,p}{1..4}` in both palettes of `_base.scss`. Use the `aero-face(n|h|p)` mixin, `$aero-face-bg` and `fade($fade-in|$fade-out)` from `_variables.scss`. A transition takes the timing of the state being *entered*: hover fades in (`--w7a-btn-fade-in`, 0.2s), normal fades out slowly (`--w7a-btn-fade-out`, 1s), and pressed is instant (`transition: none`). The static `--w7a-btn-bg/-hover-bg/-active-bg` stay for non-animated elements, so keep them in sync with the stops.
 - High contrast is mandatory, so never put light text on a light surface. Muted text should be at least `#555` on white.
-- Fonts: Segoe UI, then Selawik (Microsoft's free Segoe UI substitute), Open Sans, Noto Sans, and Consolas for code. Segoe UI is licensed, so never embed it. The user's Linux machine has no Segoe UI, so it renders in Open Sans unless Selawik is installed.
+- Fonts: the stack is Segoe UI, then Selawik, Open Sans, Noto Sans (`$font-primary`), with Consolas for code. Segoe UI is licensed, so never embed it. Selawik (Microsoft's OFL Segoe UI substitute) is embedded: `build.js` turns `fonts/selawik/*.woff2` into the generated, gitignored `src/_fonts.scss` (regular 100–500, semibold 600, bold 700–900). Because Discord hard-codes `gg sans`, `_base.scss` forces `var(--font-primary)` on every element except code.
 - Keep the theme self-contained, with no external URLs. Assets go in as data URIs.
 
 ## Working notes

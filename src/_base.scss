@@ -26,6 +26,7 @@ $dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never)";
   --font-display: #{$font-primary};
   --font-headline: #{$font-primary};
   --font-code: #{$font-mono};
+  --w7-font: 9pt #{$font-primary}; // 7.css components
 
   // Neutralise Nitro client themes: they paint every surface through these
   // gradients and colour-mix a tint into every token. `initial` makes
@@ -56,6 +57,13 @@ $dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never)";
   --w7a-caption-close-active-bg: linear-gradient(180deg, #d1907f 0%, #b9614d 45%, #a2321b 50%, #b65c45 100%);
   --w7a-unread: #3c7fb1;
   --w7a-unread-glow: #52a3dc;
+}
+
+// Discord hard-codes "gg sans" in many components instead of using the
+// tokens above, so force the Segoe UI stack on all text. Code keeps its
+// monospace font. !important beats Discord's own font declarations.
+body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
+  font-family: var(--font-primary) !important;
 }
 
 // ===========================================================================
