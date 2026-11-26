@@ -1,0 +1,245 @@
+// ============================================================================
+// Controls — Windows 7 push buttons, command-bar tabs, text boxes, scrollbars
+//
+// Buttons reproduce the real Windows 7 / 7.css push button: a two-tone glossy
+// gradient, 3px radius, dark border and 1px inner white bevel. Buttons always
+// render in the *unfocused* state: no cyan default-button glow and no dotted
+// focus rectangle. Windows 7 had no coloured buttons: destructive and positive
+// actions are the same push button with coloured text.
+//
+// State animation follows Windows 7's theme transitions:
+//   normal → hot      quick fade to the blue face      (--w7a-btn-fade-in)
+//   hot → normal      slow fade back out                (--w7a-btn-fade-out)
+//   hot → pressed     instant
+//   pressed → hot     quick fade on release             (--w7a-btn-fade-in)
+// CSS can't interpolate between two gradients, so the face is one gradient
+// built from registered colour properties (--w7b-*) and those are animated.
+// Transitions use the timing of the state being *entered*, which is what
+// makes fade-in and fade-out differ.
+// ============================================================================
+@use "variables" as *;
+
+@property --w7b-c1 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --w7b-c2 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --w7b-c3 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --w7b-c4 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --w7b-split { syntax: "<percentage>"; inherits: false; initial-value: 45%; }
+
+// Discord's two button systems:
+//   classic  : .button_ .lookFilled_ .colorBrand_ / colorPrimary_ / colorRed_ …
+//   mana     : <button class="button_ primary_ | secondary_ | critical-primary_ …">
+$classic: '[class*="lookFilled_"], [class*="lookOutlined_"]';
+$mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, critical-secondary, active, expressive, overlay-primary, overlay-secondary)})';
+
+@mixin push-button {
+  @include aero-face(n);
+  background: $aero-face-bg !important;
+  border: 1px solid var(--w7a-btn-border) !important;
+  border-radius: var(--w7a-radius) !important;
+  box-shadow: var(--w7a-btn-shadow) !important;
+  color: var(--w7a-btn-text) !important;
+  font-weight: 400 !important;
+  text-shadow: none !important;
+  transition: fade($fade-out) !important;
+
+  // Discord colours the label via nested spans / svgs
+  :is(#{cls(contents)}, #{cls(buttonChildrenWrapper)}, #{cls(buttonChildren)}, svg) {
+    color: inherit !important;
+  }
+
+  // Never draw the focused / default look
+  &:is(:focus, :focus-visible, :focus-within) {
+    outline: none !important;
+  }
+
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    @include aero-face(h);
+    border-color: var(--w7a-btn-hover-border) !important;
+    transition: fade($fade-in) !important;
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    @include aero-face(p);
+    border-color: var(--w7a-btn-active-border) !important;
+    box-shadow: var(--w7a-btn-active-shadow) !important;
+    transition: none !important;
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    background: var(--w7a-btn-disabled-bg) !important;
+    border-color: var(--w7a-btn-disabled-border) !important;
+    box-shadow: none !important;
+    color: var(--w7a-btn-disabled-text) !important;
+    opacity: 1 !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Push buttons (primary actions included — no default-button glow)
+// ---------------------------------------------------------------------------
+#app-mount :is(#{$classic}, #{$mana}) {
+  @include push-button;
+}
+
+// Destructive / positive actions → same button, coloured label
+#app-mount :is(
+  [class*="colorRed_"],
+  [class*="colorDanger_"],
+  button#{cls(button)}#{cls(critical-primary, critical-secondary)}
+):is(#{$classic}, button) {
+  color: var(--w7a-btn-danger-text) !important;
+}
+
+#app-mount [class*="colorGreen_"]:is(#{$classic}) {
+  color: var(--w7a-btn-positive-text) !important;
+}
+
+// Link-look and icon-only buttons stay flat (Win7 hyperlinks / toolbar icons)
+
+// ---------------------------------------------------------------------------
+// Toggle buttons — push buttons that stay pressed while selected:
+// Friends page tabs (Online / All / Pending …) and the DM sidebar's nav
+// links (Friends, Nitro, Shop, Quests). The DM conversation rows below them
+// keep the Explorer list look (_channels.scss).
+// ---------------------------------------------------------------------------
+@mixin toggle-button($selected) {
+  @include push-button;
+
+  :is(a, #{cls(name)}, #{cls(content)}, #{cls(avatar)}, svg) {
+    color: inherit !important;
+  }
+
+  &#{$selected},
+  &#{$selected}:hover {
+    @include aero-face(p);
+    border-color: var(--w7a-btn-active-border) !important;
+    box-shadow: var(--w7a-btn-active-shadow) !important;
+    transition: none !important;
+  }
+}
+
+#app-mount #{cls(topPill)} #{cls(item)} {
+  @include toggle-button(cls(selected));
+}
+
+#app-mount #{cls(privateChannels)} #{$dm-nav-button} {
+  @include toggle-button(cls(interactiveSelected, selected));
+  margin-bottom: 2px;
+}
+
+// "Add Friend" is a tab-styled primary action → push button
+#app-mount #{cls(tabBar)} #{cls(addFriend)} {
+  @include push-button;
+}
+
+// ---------------------------------------------------------------------------
+// Text boxes — Windows 7 sunken text box (darker top-left edge)
+// ---------------------------------------------------------------------------
+#app-mount :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  input[type="url"],
+  textarea,
+  #{cls(searchBarComponent)},
+  #{cls(inputWrapper)} > #{cls(input)}
+) {
+  font-family: var(--font-primary);
+  background: var(--w7a-input-bg);
+  border: 1px solid;
+  border-color: var(--w7a-input-border);
+  border-radius: 2px;
+  box-shadow: none;
+  color: var(--w7a-input-text);
+  transition: border-color 0.3s;
+
+  &:hover {
+    border-color: var(--w7a-input-hover-border);
+  }
+
+  &:focus,
+  &:focus-within {
+    outline: none;
+    border-color: var(--w7a-input-focus-border);
+  }
+
+  &::placeholder {
+    color: var(--w7a-placeholder);
+    font-style: italic;
+  }
+}
+
+// Inputs nested in an already-styled box must not draw a second box
+#app-mount :is(#{cls(searchBarComponent)}, #{cls(channelTextArea)}, #{cls(searchBar)} #{cls(inner)}) :is(input, textarea) {
+  background: transparent;
+  border: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Message Compose Area — Windows 7 text box
+// ---------------------------------------------------------------------------
+#app-mount #{cls(channelTextArea)} {
+  background: var(--w7a-input-bg) !important;
+  border: 1px solid;
+  border-color: var(--w7a-input-border) !important;
+  border-radius: var(--w7a-radius);
+  box-shadow: none;
+
+  &:focus-within {
+    border-color: var(--w7a-input-focus-border) !important;
+  }
+
+  // Inner wrappers paint their own background — let ours show
+  :is(#{cls(scrollableContainer)}, #{cls(inner)}) {
+    background: transparent !important;
+  }
+
+  #{cls(textArea)} {
+    color: var(--w7a-input-text);
+  }
+
+  #{cls(placeholder)} {
+    color: var(--w7a-placeholder) !important;
+    font-style: italic;
+  }
+
+  // Action buttons inside chat box (emoji, gift, sticker, gif)
+  #{cls(buttons)} :is(button, [role="button"]) {
+    color: var(--w7a-glass-icon);
+
+    &:hover {
+      color: var(--w7a-link);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Scrollbars — Windows 7 glossy thumb
+// NOTE: don't set `scrollbar-color` / `scrollbar-width` globally — in
+// Chromium 121+ (Vesktop's Electron) any non-auto value on an element makes
+// it ignore all ::-webkit-scrollbar styling below. Discord scrollers that use
+// the standard properties are themed through the --scrollbar-* tokens instead.
+// ---------------------------------------------------------------------------
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--w7a-sb-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--w7a-sb-thumb);
+  border: 1px solid var(--w7a-sb-thumb-border);
+  border-radius: var(--w7a-radius);
+  box-shadow: var(--w7a-btn-shadow);
+
+  &:hover {
+    background: var(--w7a-sb-thumb-hover);
+    border-color: var(--w7a-sb-thumb-hover-border);
+  }
+}
