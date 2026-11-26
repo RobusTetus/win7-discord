@@ -1,0 +1,199 @@
+// ============================================================================
+// Windows 7 Aero Discord Theme — Variables
+//
+// Complete design tokens matching Windows 7 Aero and 7.css design language.
+// ============================================================================
+@use "sass:list";
+
+// ---------------------------------------------------------------------------
+// Fonts
+// ---------------------------------------------------------------------------
+// Selawik = Microsoft's free, metric-compatible Segoe UI substitute;
+// Open Sans is the closest common Linux font after that.
+$font-primary: "Segoe UI", "SegoeUI", "Selawik", "Open Sans", "Noto Sans", sans-serif;
+$font-mono:    "Consolas", "Courier New", monospace;
+
+// ---------------------------------------------------------------------------
+// Windows 7 Aero Core Colors
+// ---------------------------------------------------------------------------
+$aero-sky-top:       #d8e8f5;
+$aero-sky-bottom:    #b8d4e9;
+$aero-sky-border:    #7fa5c2;
+$aero-glass-highlight: rgba(255, 255, 255, 0.85);
+
+// Explorer Grays & Surfaces
+$win7-window-bg:     #ffffff;
+$win7-surface:       #f0f0f0;
+$win7-surface-dark:  #e4e4e4;
+$win7-sidebar-top:   #f0f4f8;
+$win7-sidebar-bottom:#e3ecf3;
+$win7-guilds-top:    #d9e6f2;
+$win7-guilds-bottom: #c3d7e8;
+
+// Text colors (Strictly high-contrast — never light text on light surfaces!)
+$win7-text-dark:     #1e1e1e; // Main body text (#000 - #1e1e1e in Win7)
+$win7-text-heading:  #0f2537; // Dark Aero navy
+$win7-text-blue:     #003399; // Classic Win7 Group Header / Control Panel link blue
+$win7-text-secondary:#454545; // Subtitles, descriptions, activities
+$win7-text-muted:    #555555; // Timestamps, muted labels (high contrast >= 5:1)
+$win7-text-link:     #0066cc; // Standard Win7 URL link
+$win7-text-link-hov: #3399ff;
+
+// Borders & Inset Shadows
+$win7-border-dark:   #707070;
+$win7-border-normal: #8e8f8f;
+$win7-border-subtle: #abadb3;
+$win7-border-faint:  #d0dbe5;
+$win7-border-glass:  #9fb9ce;
+
+// ---------------------------------------------------------------------------
+// Buttons (Windows 7 Aero)
+// ---------------------------------------------------------------------------
+// Standard push button
+$btn-default-top:    #f2f2f2;
+$btn-default-mid1:   #ebebeb;
+$btn-default-mid2:   #dbdbdb;
+$btn-default-bottom: #cfcfcf;
+$btn-default-border: #707070;
+
+// Hover push button (cyan/blue Aero glow)
+$btn-hover-top:      #eaf6fd;
+$btn-hover-mid1:     #d9f0fc;
+$btn-hover-mid2:     #bee6fd;
+$btn-hover-bottom:   #a7d9f5;
+$btn-hover-border:   #3c7fb1;
+
+// Active/pressed push button
+$btn-active-top:     #e5f4fc;
+$btn-active-mid1:    #c4e5f6;
+$btn-active-mid2:    #98d1ef;
+$btn-active-bottom:  #68b3db;
+$btn-active-border:  #2c628b;
+
+// Primary/Default button (Windows 7 blue glow / default dialog action)
+$btn-primary-top:    #70b9e8;
+$btn-primary-mid1:   #469bd4;
+$btn-primary-mid2:   #287cb8;
+$btn-primary-bottom: #3a8fcb;
+$btn-primary-border: #1a5b8a;
+
+$btn-primary-hover-top:    #8bcaf0;
+$btn-primary-hover-mid1:   #5bb0e6;
+$btn-primary-hover-mid2:   #388fcb;
+$btn-primary-hover-bottom: #52a3dc;
+
+// Danger button (Windows 7 Close / Delete)
+$btn-danger-top:     #e8736a;
+$btn-danger-bottom:  #c0382b;
+$btn-danger-border:  #942519;
+
+// ---------------------------------------------------------------------------
+// Channel Selection & Hover (Windows 7 Explorer list items)
+// ---------------------------------------------------------------------------
+$item-selected-top:    #e4f1fb;
+$item-selected-bottom: #cbe4f7;
+$item-selected-border: #7da2ce;
+$item-selected-text:   #0c3358;
+
+$item-hover-top:       #fbfdff;
+$item-hover-bottom:    #eaf4fb;
+$item-hover-border:    #b8d6fb;
+$item-hover-text:      #174e76;
+
+// ---------------------------------------------------------------------------
+// Text Selection & Mentions
+// ---------------------------------------------------------------------------
+$selection-bg:         #b7d9f0;
+$selection-color:      #0e2638;
+
+$mention-bg:           rgba(255, 214, 94, 0.25);
+$mention-bg-hover:     rgba(255, 214, 94, 0.38);
+$mention-border:       #d4a535;
+
+// ---------------------------------------------------------------------------
+// Re-usable Gradients
+// ---------------------------------------------------------------------------
+// Desktop wallpaper / App background
+$grad-app-mount:
+  radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 65%),
+  linear-gradient(160deg, #dcebf6 0%, #c3d9e8 48%, #9db8ce 100%);
+
+// Window Header (Aero Glass sheen)
+$grad-aero-glass:
+  linear-gradient(180deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.35) 46%,
+    rgba(235, 243, 250, 0.12) 48%,
+    rgba(215, 232, 246, 0.45) 100%
+  ),
+  linear-gradient(180deg, $aero-sky-top 0%, $aero-sky-bottom 100%);
+
+// Sidebars
+$grad-guilds:  linear-gradient(180deg, $win7-guilds-top 0%, $win7-guilds-bottom 100%);
+$grad-sidebar: linear-gradient(180deg, $win7-sidebar-top 0%, $win7-sidebar-bottom 100%);
+
+// Panels & toolbars
+$grad-panel:   linear-gradient(180deg, #e7f0f6 0%, #d4e3ef 100%);
+$grad-modal:   linear-gradient(180deg, #f8f8f8 0%, #e8e8e8 100%);
+$grad-input:   linear-gradient(180deg, #ffffff 0%, #f9f9f9 100%);
+
+// ---------------------------------------------------------------------------
+// Discord class matcher
+//
+// Discord's generated classes look like `name__2ea32` / `panels_c48ade`.
+// cls(name) matches only classes whose name is exactly `name` (so cls(menu)
+// does NOT match `menuItem_`, `submenu_`, … like `[class*="menu"]` would).
+// Usage:  #{cls(message)}  or  #{cls(header, footer)}
+// ---------------------------------------------------------------------------
+@function cls($names...) {
+  $parts: ();
+  @each $n in $names {
+    $parts: list.append($parts, '[class^="#{$n}_"]', $separator: comma);
+    $parts: list.append($parts, '[class*=" #{$n}_"]', $separator: comma);
+  }
+  @return ":is(#{$parts})";
+}
+
+// DM sidebar nav rows (Friends, Nitro, Shop, Quests, …) — not DM conversations.
+// Discord marks them `linkButton_`; the href fallback covers class renames.
+$dm-nav-button: ':is(#{cls(linkButton)}, #{cls(interactive)}:has(> a:is([href="/channels/@me"], [href="/store"], [href="/shop"], [href^="/quest"], [href^="/discovery"])))';
+
+// ---------------------------------------------------------------------------
+// Animated push-button face (see _controls.scss for the @property registrations)
+//
+//   @include aero-face(n | h | p);   // normal / hot / pressed stop colours
+//   background: $aero-face-bg;
+//   transition: fade($fade-in | $fade-out);
+// ---------------------------------------------------------------------------
+$fade-in: var(--w7a-btn-fade-in, 0.2s);
+$fade-out: var(--w7a-btn-fade-out, 1s);
+$fade-props: --w7b-c1, --w7b-c2, --w7b-c3, --w7b-c4, --w7b-split, border-color, box-shadow;
+
+@function fade($duration) {
+  $list: ();
+  @each $p in $fade-props {
+    $list: list.append($list, #{$p} $duration ease-out, $separator: comma);
+  }
+  @return $list;
+}
+
+// Face colours for one state: n (normal), h (hot) or p (pressed)
+@mixin aero-face($state) {
+  --w7b-c1: var(--w7a-btn-#{$state}1);
+  --w7b-c2: var(--w7a-btn-#{$state}2);
+  --w7b-c3: var(--w7a-btn-#{$state}3);
+  --w7b-c4: var(--w7a-btn-#{$state}4);
+  @if $state == p {
+    --w7b-split: 50%;
+  } @else {
+    --w7b-split: 45%;
+  }
+}
+
+$aero-face-bg: linear-gradient(
+  var(--w7b-c1),
+  var(--w7b-c2) 30%,
+  var(--w7b-c2) var(--w7b-split),
+  var(--w7b-c3) var(--w7b-split),
+  var(--w7b-c4)
+);

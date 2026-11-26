@@ -1,0 +1,73 @@
+// ============================================================================
+// 7.css isolation layer
+//
+// 7.css styles bare elements (button, [role=button], a, input, textarea,
+// [role=tooltip], ul[role=menu], table, …). Discord's DOM is full of those, so
+// without this layer every icon button, channel row and tooltip would pick up
+// 7.css push-button gradients, padding, 75px min-width and ::before overlays.
+//
+// How it works: this layer comes *after* `win7`, so it beats 7.css. Discord's
+// own CSS and this theme are unlayered, so they still beat both layers. The
+// net effect is "as if 7.css's element rules didn't exist", while its
+// `--w7-*` variables and class-based components (.window, .title-bar, …)
+// stay available. Never put `min-width: 0` / `height: auto` style "fixes"
+// in unlayered CSS instead: those override Discord itself and break layout.
+// ============================================================================
+
+@layer win7-isolate {
+  :is(
+    a,
+    button,
+    [role="button"],
+    [role="tooltip"],
+    [role="listbox"],
+    [role="listbox"] :is(option, [role="option"]),
+    [role="progressbar"],
+    [role="progressbar"] > div,
+    [role="tabpanel"],
+    menu[role="tablist"],
+    menu[role="tablist"] button,
+    input,
+    input + label,
+    label[role="button"],
+    textarea,
+    select,
+    select option,
+    fieldset,
+    fieldset legend,
+    details,
+    details > summary,
+    table,
+    table td,
+    table th,
+    table > thead > tr > *,
+    table > tbody > tr,
+    table > tbody > tr > *,
+    ul[role],
+    ul [role="menuitem"],
+    ul [role="menuitem"] :is(span, img, input, label),
+    ul[role="menu"] > [role="menuitem"] > :is(a, button, label)
+  ) {
+    all: revert;
+  }
+
+  // Pseudo-elements can't go inside :is(), so list them separately.
+  button::before, button::after,
+  [role="button"]::before, [role="button"]::after,
+  [role="tooltip"]::before, [role="tooltip"]::after,
+  [role="progressbar"]::before, [role="progressbar"] > div::before,
+  menu[role="tablist"] button::before, menu[role="tablist"] button::after,
+  input + label::before, input + label::after,
+  ul[role="menu"]::before,
+  ul[role="menu"] > [role="menuitem"]::after,
+  ul[role="menu"] > [role="menuitem"] > :is(a, button, label)::before,
+  ul[role="menu"] > [role="menuitem"] > :is(a, button, label)::after,
+  details > summary::before,
+  details > summary::marker,
+  input::placeholder,
+  input::file-selector-button,
+  input[type="range"]::-webkit-slider-thumb,
+  input[type="range"]::-webkit-slider-runnable-track {
+    all: revert;
+  }
+}

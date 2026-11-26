@@ -1,0 +1,429 @@
+// ============================================================================
+// Base — Light (Windows 7 Aero) and Dark (Aero Dark Glass) palettes
+//
+// Every component partial paints with the --w7a-* custom properties defined
+// here, so one set of rules serves both modes:
+//
+//   Light  → html.theme-light          : pixel-faithful Windows 7 Aero
+//   Dark   → html.theme-dark / -darker / -midnight : dark Aero glass variant
+//
+// Discord re-declares its tokens on `.theme-*` classes (and Nitro client
+// themes on `.custom-theme-background`). `:not(#w7-never)` adds one ID worth
+// of specificity so these always win without marking each one !important.
+// ============================================================================
+@use "variables" as *;
+
+// `:root` covers the no-theme-class case, but must not match in dark mode
+// (html carries the .theme-* class) or light text tokens would leak into dark.
+$light: ":is(:root:not(.theme-dark, .theme-darker, .theme-midnight), .theme-light):not(#w7-never)";
+$dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never)";
+
+// ---------------------------------------------------------------------------
+// Shared (both modes)
+// ---------------------------------------------------------------------------
+:is(:root, .theme-light, .theme-dark, .theme-darker, .theme-midnight, .custom-theme-background):not(#w7-never) {
+  --font-primary: #{$font-primary};
+  --font-display: #{$font-primary};
+  --font-headline: #{$font-primary};
+  --font-code: #{$font-mono};
+
+  // Neutralise Nitro client themes: they paint every surface through these
+  // gradients and colour-mix a tint into every token. `initial` makes
+  // Discord fall back to the plain token in var(--background-gradient-x, …).
+  --background-gradient-app-frame: initial;
+  --background-gradient-chat: initial;
+  --background-gradient-chat-preview: initial;
+  --background-gradient-highest: initial;
+  --background-gradient-higher: initial;
+  --background-gradient-high: initial;
+  --background-gradient-low: initial;
+  --background-gradient-lower: initial;
+  --background-gradient-lowest: initial;
+  --custom-theme-base-color-amount: 0%;
+  --custom-theme-text-color-amount: 0%;
+  --custom-theme-border-color-amount: 0%;
+
+  --w7a-radius: 3px;
+
+  // Caption buttons (identical in Windows 7 Aero light and dark frames)
+  --w7a-caption-border: rgba(0, 0, 0, 0.55);
+  --w7a-caption-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --w7a-caption-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 45%, rgba(0, 0, 0, 0.08) 50%, rgba(255, 255, 255, 0.2) 100%), rgba(110, 150, 190, 0.45);
+  --w7a-caption-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(160, 220, 255, 0.45) 45%, rgba(40, 140, 220, 0.55) 50%, rgba(120, 210, 255, 0.7) 100%), #2f7fc4;
+  --w7a-caption-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(80, 160, 220, 0.4) 45%, rgba(10, 80, 150, 0.6) 50%, rgba(60, 150, 220, 0.6) 100%), #1e5f96;
+  --w7a-caption-close-bg: linear-gradient(180deg, #e8a99b 0%, #d88370 45%, #c74b31 50%, #d77a62 100%);
+  --w7a-caption-close-hover-bg: linear-gradient(180deg, #f6c3b4 0%, #ee8a73 45%, #e0412a 50%, #f08f6d 100%);
+  --w7a-caption-close-active-bg: linear-gradient(180deg, #d1907f 0%, #b9614d 45%, #a2321b 50%, #b65c45 100%);
+  --w7a-unread: #3c7fb1;
+  --w7a-unread-glow: #52a3dc;
+}
+
+// ===========================================================================
+// LIGHT — Windows 7 Aero
+// ===========================================================================
+#{$light} {
+  color-scheme: light;
+
+  // ---- Theme surfaces -----------------------------------------------------
+  --w7a-app-bg: #{$grad-app-mount};
+  --w7a-glass: #{$grad-aero-glass};
+  --w7a-glass-border: #{$aero-sky-border};
+  --w7a-glass-highlight: rgba(255, 255, 255, 0.95);
+  --w7a-glass-text: #{$win7-text-heading};
+  --w7a-glass-glow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.8);
+  --w7a-glass-icon: #2b4b66;
+  --w7a-guilds-bg: #{$grad-guilds};
+  --w7a-sidebar-bg: #{$grad-sidebar};
+  --w7a-pane-border: #{$win7-border-glass};
+  --w7a-pane-highlight: rgba(255, 255, 255, 0.75);
+  --w7a-panel-bg: #{$grad-panel};
+  --w7a-members-bg: linear-gradient(180deg, #f9fbfd 0%, #edf3f7 100%);
+  --w7a-window-bg: #ffffff;
+  --w7a-chat-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 249, 252, 0.98));
+
+  // ---- Text ---------------------------------------------------------------
+  --w7a-text: #{$win7-text-dark};
+  --w7a-text-secondary: #{$win7-text-secondary};
+  --w7a-text-muted: #{$win7-text-muted};
+  --w7a-heading: #{$win7-text-heading};
+  --w7a-group: #{$win7-text-blue};
+  --w7a-group-rule: #c9d8e5;
+  --w7a-link: #{$win7-text-link};
+  --w7a-link-hover: #{$win7-text-link-hov};
+
+  // ---- Explorer list items -----------------------------------------------
+  --w7a-item-hover-bg: linear-gradient(180deg, #{$item-hover-top} 0%, #{$item-hover-bottom} 100%);
+  --w7a-item-hover-border: #{$item-hover-border};
+  --w7a-item-hover-text: #{$item-hover-text};
+  --w7a-item-sel-bg: linear-gradient(180deg, #{$item-selected-top} 0%, #{$item-selected-bottom} 100%);
+  --w7a-item-sel-border: #{$item-selected-border};
+  --w7a-item-sel-text: #{$item-selected-text};
+
+  // ---- TreeView (channel categories) -------------------------------------
+  --w7a-tree-line: #a0a0a0;
+  --w7a-tree-box-bg: linear-gradient(#f2f2f2 45%, #ebebeb 45%, #cfcfcf);
+  --w7a-tree-box-border: #919191;
+  --w7a-tree-glyph: #4b63a7;
+  --w7a-tree-text: #{$win7-text-dark};
+
+  // ---- Push buttons (exact 7.css / Windows 7 values) ---------------------
+  // Face gradient stops per state (n = normal, h = hot/hover, p = pressed):
+  // 1 → 2 over the top 30 %, flat to the split, then 3 → 4 to the bottom.
+  // _controls.scss animates between these; the *-bg shorthands below are
+  // static versions for elements that don't animate.
+  --w7a-btn-n1: #f2f2f2; --w7a-btn-n2: #f2f2f2; --w7a-btn-n3: #ebebeb; --w7a-btn-n4: #cfcfcf;
+  --w7a-btn-h1: #eaf6fd; --w7a-btn-h2: #eaf6fd; --w7a-btn-h3: #bee6fd; --w7a-btn-h4: #a7d9f5;
+  --w7a-btn-p1: #e5f4fc; --w7a-btn-p2: #c4e5f6; --w7a-btn-p3: #98d1ef; --w7a-btn-p4: #68b3db;
+  --w7a-btn-bg: linear-gradient(#f2f2f2 45%, #ebebeb 45%, #cfcfcf);
+  --w7a-btn-border: #707070;
+  --w7a-btn-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  --w7a-btn-text: #000000;
+  --w7a-btn-hover-bg: linear-gradient(#eaf6fd 45%, #bee6fd 45%, #a7d9f5);
+  --w7a-btn-hover-border: #3c7fb1;
+  --w7a-btn-active-bg: linear-gradient(#e5f4fc, #c4e5f6 30% 50%, #98d1ef 50%, #68b3db);
+  --w7a-btn-active-border: #2c628b;
+  --w7a-btn-active-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), inset -1px 1px 0 rgba(0, 0, 0, 0.07);
+  --w7a-btn-disabled-bg: #f4f4f4;
+  --w7a-btn-disabled-border: #adb2b5;
+  --w7a-btn-disabled-text: #838383;
+  --w7a-btn-danger-text: #b32424;
+  --w7a-btn-positive-text: #1d6b1d;
+
+  // ---- Text boxes ---------------------------------------------------------
+  --w7a-input-bg: #ffffff;
+  --w7a-input-border: #abadb3 #dbdfe6 #e3e9ef #e2e3ea;
+  --w7a-input-hover-border: #5794bf #b7d5ea #c7e2f1 #c5daed;
+  --w7a-input-focus-border: #3d7bad #a4c9e3 #b7d9ed #b5cfe7;
+  --w7a-input-text: #000000;
+  --w7a-placeholder: #6d6d6d;
+
+  // ---- Menus, tooltips, dialogs ------------------------------------------
+  --w7a-menu-bg: #f0f0f0;
+  --w7a-menu-border: #979797;
+  --w7a-menu-text: #000000;
+  --w7a-menu-hover-bg: linear-gradient(180deg, #f2f7fd 0%, #dcebfc 100%);
+  --w7a-menu-hover-border: #aecff7;
+  --w7a-menu-sep: #e0e0e0;
+  --w7a-menu-sep-hi: #ffffff;
+  --w7a-tip-bg: linear-gradient(180deg, #ffffff 0%, #e4e5f0 100%);
+  --w7a-tip-border: #767676;
+  --w7a-tip-text: #4c4c4c;
+  --w7a-dialog-bg: #ffffff;
+  --w7a-dialog-border: #{$win7-border-dark};
+  --w7a-dialog-footer-bg: #f0f0f0;
+  --w7a-dialog-footer-border: #dfdfdf;
+  --w7a-popout-bg: #f8f8f8;
+  --w7a-popout-border: #9eaeb8;
+
+  // ---- Chat content -------------------------------------------------------
+  --w7a-message-hover: rgba(195, 222, 243, 0.22);
+  --w7a-mention-bg: linear-gradient(90deg, rgba(255, 214, 94, 0.28), rgba(255, 214, 94, 0.08));
+  --w7a-mention-bar: #{$mention-border};
+  --w7a-code-bg: #ffffff;
+  --w7a-code-border: #abadb3;
+  --w7a-code-text: #1e1e1e;
+  --w7a-inline-code-bg: #f1f5f9;
+  --w7a-inline-code-border: #c9d8e5;
+  --w7a-inline-code-text: #174e76;
+  --w7a-quote-bg: #f4f8fb;
+  --w7a-quote-bar: #3c7fb1;
+  --w7a-quote-text: #2c445a;
+  --w7a-embed-bg: #ffffff;
+  --w7a-embed-border: #c8d8e6;
+  --w7a-pill-bg: linear-gradient(180deg, #ffffff 0%, #eef4f8 100%);
+  --w7a-pill-border: #b7c9d9;
+  --w7a-selection-bg: #{$selection-bg};
+  --w7a-selection-text: #{$selection-color};
+
+  // ---- Scrollbars ---------------------------------------------------------
+  --w7a-sb-track: #eef3f7;
+  --w7a-sb-thumb: linear-gradient(90deg, #f2f2f2 45%, #ebebeb 45%, #cfcfcf);
+  --w7a-sb-thumb-border: #8e8f8f;
+  --w7a-sb-thumb-hover: linear-gradient(90deg, #eaf6fd 45%, #bee6fd 45%, #a7d9f5);
+  --w7a-sb-thumb-hover-border: #3c7fb1;
+
+  // ---- Discord tokens -----------------------------------------------------
+  --background-base-lowest: #ffffff;
+  --background-base-lower: #f8f8f8;
+  --background-base-low: #f3f3f3;
+  --background-surface-low: #f8f8f8;
+  --background-surface-lowest: #ffffff;
+  --background-surface-high: #f0f0f0;
+  --background-surface-higher: #e8e8e8;
+  --background-surface-highest: #e2e2e2;
+  --background-primary: #ffffff;
+  --background-secondary: #f0f4f8;
+  --background-secondary-alt: #e3ecf3;
+  --background-tertiary: #d9e6f2;
+  --background-floating: #f0f0f0;
+  --background-mod-subtle: rgba(70, 145, 205, 0.1);
+  --background-mod-normal: rgba(70, 145, 205, 0.16);
+  --background-mod-strong: rgba(70, 145, 205, 0.22);
+  --background-modifier-hover: rgba(70, 145, 205, 0.12);
+  --background-modifier-active: rgba(70, 145, 205, 0.22);
+  --background-modifier-selected: rgba(70, 145, 205, 0.18);
+  --background-mentioned: #{$mention-bg};
+  --background-mentioned-hover: #{$mention-bg-hover};
+  --background-message-hover: rgba(195, 222, 243, 0.22);
+  --message-background-hover: rgba(195, 222, 243, 0.22);
+  --app-frame-background: #{$win7-guilds-top};
+  --app-frame-border: #{$win7-border-glass};
+  --chat-background: #ffffff;
+  --chat-background-default: #ffffff;
+  --modal-background: #ffffff;
+  --modal-footer-background: #f0f0f0;
+  --input-background-default: #ffffff;
+  --card-background-default: #fbfcfd;
+
+  --text-normal: #{$win7-text-dark};
+  --text-default: #{$win7-text-dark};
+  --text-strong: #000000;
+  --text-secondary: #{$win7-text-secondary};
+  --text-subtle: #{$win7-text-secondary};
+  --text-muted: #{$win7-text-muted};
+  --text-link: #{$win7-text-link};
+  --text-brand: #{$win7-text-link};
+  --header-primary: #{$win7-text-heading};
+  --header-secondary: #{$win7-text-blue};
+  --channels-default: #253849;
+  --channel-icon: #486581;
+  --icon-default: #2b4b66;
+  --icon-strong: #{$win7-text-heading};
+  --icon-muted: #5e7488;
+  --interactive-normal: #2c445a;
+  --interactive-hover: #{$win7-text-link};
+  --interactive-active: #{$item-selected-text};
+  --interactive-muted: #5e7488;
+  --interactive-text-default: #2c445a;
+  --interactive-text-hover: #{$win7-text-link};
+  --interactive-text-active: #{$item-selected-text};
+
+  --border-faint: #{$win7-border-faint};
+  --border-subtle: #{$win7-border-subtle};
+  --border-normal: #{$win7-border-normal};
+  --border-strong: #{$win7-border-dark};
+  --scrollbar-auto-thumb: #{$win7-border-glass};
+  --scrollbar-auto-track: #eef3f7;
+  --scrollbar-thin-thumb: #{$win7-border-glass};
+  --scrollbar-thin-track: transparent;
+}
+
+// ===========================================================================
+// DARK — Aero Dark Glass (Windows 7 taskbar / dark glass frame)
+// ===========================================================================
+#{$dark} {
+  color-scheme: dark;
+
+  // ---- Theme surfaces -----------------------------------------------------
+  --w7a-app-bg:
+    radial-gradient(ellipse at 50% 0%, rgba(90, 150, 210, 0.25) 0%, rgba(90, 150, 210, 0) 65%),
+    linear-gradient(160deg, #1b2a3a 0%, #121c27 60%, #0c131b 100%);
+  --w7a-glass:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.07) 46%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(255, 255, 255, 0.05) 100%),
+    linear-gradient(180deg, #2a4561 0%, #172a3d 100%);
+  --w7a-glass-border: #0a121a;
+  --w7a-glass-highlight: rgba(255, 255, 255, 0.18);
+  --w7a-glass-text: #ffffff;
+  --w7a-glass-glow: 0 0 10px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.7);
+  --w7a-glass-icon: #c9dbea;
+  --w7a-guilds-bg: linear-gradient(180deg, #1a2836 0%, #111b25 100%);
+  --w7a-sidebar-bg: linear-gradient(180deg, #1d2a37 0%, #17222d 100%);
+  --w7a-pane-border: #0b1218;
+  --w7a-pane-highlight: rgba(255, 255, 255, 0.06);
+  --w7a-panel-bg: linear-gradient(180deg, #2b3d50 0%, #1c2a38 100%);
+  --w7a-members-bg: linear-gradient(180deg, #1b2733 0%, #16202a 100%);
+  --w7a-window-bg: #1a232d;
+  --w7a-chat-bg: linear-gradient(180deg, #1c2631, #18212b);
+
+  // ---- Text ---------------------------------------------------------------
+  --w7a-text: #e4ebf2;
+  --w7a-text-secondary: #b4c2cf;
+  --w7a-text-muted: #8b9cad;
+  --w7a-heading: #ffffff;
+  --w7a-group: #8cc6f5;
+  --w7a-group-rule: #2c3d4f;
+  --w7a-link: #6cb8ff;
+  --w7a-link-hover: #a3d3ff;
+
+  // ---- Explorer list items -----------------------------------------------
+  --w7a-item-hover-bg: linear-gradient(180deg, rgba(120, 180, 240, 0.16) 0%, rgba(120, 180, 240, 0.08) 100%);
+  --w7a-item-hover-border: rgba(130, 190, 250, 0.4);
+  --w7a-item-hover-text: #ffffff;
+  --w7a-item-sel-bg: linear-gradient(180deg, rgba(95, 165, 235, 0.42) 0%, rgba(55, 125, 205, 0.3) 100%);
+  --w7a-item-sel-border: #4f8ec9;
+  --w7a-item-sel-text: #ffffff;
+
+  // ---- TreeView (channel categories) -------------------------------------
+  --w7a-tree-line: rgba(255, 255, 255, 0.32);
+  --w7a-tree-box-bg: linear-gradient(#4b5663 45%, #3b4550 45%, #2c343e);
+  --w7a-tree-box-border: #7d8a98;
+  --w7a-tree-glyph: #a9d2ff;
+  --w7a-tree-text: #e4ebf2;
+
+  // ---- Push buttons (dark glass) -----------------------------------------
+  --w7a-btn-n1: #4b5663; --w7a-btn-n2: #4b5663; --w7a-btn-n3: #3b4550; --w7a-btn-n4: #2c343e;
+  --w7a-btn-h1: #41759d; --w7a-btn-h2: #41759d; --w7a-btn-h3: #2d5e86; --w7a-btn-h4: #244f72;
+  --w7a-btn-p1: #1d3b55; --w7a-btn-p2: #26506f; --w7a-btn-p3: #1d4566; --w7a-btn-p4: #163a57;
+  --w7a-btn-bg: linear-gradient(#4b5663 45%, #3b4550 45%, #2c343e);
+  --w7a-btn-border: #0e1318;
+  --w7a-btn-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --w7a-btn-text: #f2f6fa;
+  --w7a-btn-hover-bg: linear-gradient(#41759d 45%, #2d5e86 45%, #244f72);
+  --w7a-btn-hover-border: #5aa0d8;
+  --w7a-btn-active-bg: linear-gradient(#1d3b55, #26506f 30% 50%, #1d4566 50%, #163a57);
+  --w7a-btn-active-border: #3f7fb3;
+  --w7a-btn-active-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px 1px 0 rgba(0, 0, 0, 0.2);
+  --w7a-btn-disabled-bg: #2a3038;
+  --w7a-btn-disabled-border: #20252b;
+  --w7a-btn-disabled-text: #6f7a86;
+  --w7a-btn-danger-text: #ff9b9b;
+  --w7a-btn-positive-text: #8fe39a;
+
+  // ---- Text boxes ---------------------------------------------------------
+  --w7a-input-bg: #0f161e;
+  --w7a-input-border: #05090d #2a3744 #2e3d4c #2a3744;
+  --w7a-input-hover-border: #3f7fb3 #2d4f6d #2d4f6d #2d4f6d;
+  --w7a-input-focus-border: #5aa0d8 #3f7fb3 #3f7fb3 #3f7fb3;
+  --w7a-input-text: #e9eff5;
+  --w7a-placeholder: #8796a5;
+
+  // ---- Menus, tooltips, dialogs ------------------------------------------
+  --w7a-menu-bg: #1f2a35;
+  --w7a-menu-border: #0b1117;
+  --w7a-menu-text: #e4ebf2;
+  --w7a-menu-hover-bg: linear-gradient(180deg, rgba(110, 175, 240, 0.32) 0%, rgba(70, 140, 215, 0.24) 100%);
+  --w7a-menu-hover-border: #4f8ec9;
+  --w7a-menu-sep: #0f161d;
+  --w7a-menu-sep-hi: #2d3c4b;
+  --w7a-tip-bg: linear-gradient(180deg, #2c3a48 0%, #1d2732 100%);
+  --w7a-tip-border: #0b1117;
+  --w7a-tip-text: #e4ebf2;
+  --w7a-dialog-bg: #1d2731;
+  --w7a-dialog-border: #0b1117;
+  --w7a-dialog-footer-bg: #161e27;
+  --w7a-dialog-footer-border: #0e151c;
+  --w7a-popout-bg: #1d2731;
+  --w7a-popout-border: #0b1117;
+
+  // ---- Chat content -------------------------------------------------------
+  --w7a-message-hover: rgba(110, 170, 230, 0.07);
+  --w7a-mention-bg: linear-gradient(90deg, rgba(240, 190, 60, 0.18), rgba(240, 190, 60, 0.04));
+  --w7a-mention-bar: #e0b040;
+  --w7a-code-bg: #10171f;
+  --w7a-code-border: #2c3a48;
+  --w7a-code-text: #d8e2ec;
+  --w7a-inline-code-bg: #121b24;
+  --w7a-inline-code-border: #2c3a48;
+  --w7a-inline-code-text: #9fd0ff;
+  --w7a-quote-bg: rgba(110, 170, 230, 0.07);
+  --w7a-quote-bar: #4f8ec9;
+  --w7a-quote-text: #c8d5e1;
+  --w7a-embed-bg: #1f2a35;
+  --w7a-embed-border: #2c3a48;
+  --w7a-pill-bg: linear-gradient(180deg, #2b3a49 0%, #1f2a35 100%);
+  --w7a-pill-border: #0e151c;
+  --w7a-selection-bg: #2f6ea5;
+  --w7a-selection-text: #ffffff;
+
+  // ---- Scrollbars ---------------------------------------------------------
+  --w7a-sb-track: #141c25;
+  --w7a-sb-thumb: linear-gradient(90deg, #4b5663 45%, #3b4550 45%, #2c343e);
+  --w7a-sb-thumb-border: #0e1318;
+  --w7a-sb-thumb-hover: linear-gradient(90deg, #41759d 45%, #2d5e86 45%, #244f72);
+  --w7a-sb-thumb-hover-border: #5aa0d8;
+
+  // ---- Discord tokens: blue-slate glass instead of neutral grey ----------
+  --background-base-lowest: #121a23;
+  --background-base-lower: #18212b;
+  --background-base-low: #1d2833;
+  --background-surface-low: #18212b;
+  --background-surface-lowest: #121a23;
+  --background-surface-high: #212d39;
+  --background-surface-higher: #263441;
+  --background-surface-highest: #2c3b4a;
+  --background-primary: #18212b;
+  --background-secondary: #141d27;
+  --background-secondary-alt: #111a23;
+  --background-tertiary: #0f161e;
+  --background-floating: #1d2833;
+  --background-mod-subtle: rgba(110, 170, 230, 0.1);
+  --background-mod-normal: rgba(110, 170, 230, 0.15);
+  --background-mod-strong: rgba(110, 170, 230, 0.2);
+  --background-message-hover: rgba(110, 170, 230, 0.07);
+  --message-background-hover: rgba(110, 170, 230, 0.07);
+  --app-frame-background: #111a23;
+  --app-frame-border: #0b1218;
+  --chat-background: #18212b;
+  --chat-background-default: #18212b;
+  --modal-background: #1d2731;
+  --modal-footer-background: #161e27;
+  --input-background-default: #0f161e;
+  --card-background-default: #1f2a35;
+  --text-link: #6cb8ff;
+  --text-brand: #6cb8ff;
+  --header-secondary: #8cc6f5;
+  --border-faint: #222e3a;
+  --border-subtle: #2c3a48;
+  --border-normal: #3a4a5a;
+  --border-strong: #4a5d70;
+  --scrollbar-auto-thumb: #3b4550;
+  --scrollbar-auto-track: #141c25;
+  --scrollbar-thin-thumb: #3b4550;
+  --scrollbar-thin-track: transparent;
+}
+
+// ---------------------------------------------------------------------------
+body {
+  color: var(--text-default);
+  font-family: var(--font-primary);
+}
+
+#app-mount {
+  background: var(--w7a-app-bg);
+  color: var(--text-default);
+  font-family: var(--font-primary);
+}

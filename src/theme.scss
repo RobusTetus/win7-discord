@@ -1,0 +1,22 @@
+// ============================================================================
+// Windows 7 Aero — Discord Theme (Vencord)
+//
+// Master stylesheet compiling the complete theme with inlined 7.css.
+// ============================================================================
+
+// 1. Embedded 7.css foundation wrapped in lower CSS cascade layer
+@use "win7-layer";
+@use "win7-isolate";
+
+// 2. Variables and Discord Theme Overlays
+@use "variables" as *;
+@use "base";
+@use "surfaces";
+@use "controls";
+@use "channels";
+@use "messages";
+@use "modals";
+@use "selection";
+
+// 3. Settings, quick switcher & autocomplete
+@use "fixes";
