@@ -1,0 +1,81 @@
+# Builds the theme on every push to main and publishes it as a GitHub release.
+#
+# The release tag comes from the `@version` in build.js (e.g. v1.3.0):
+#   - new version      → a new release is created with the built CSS files
+#   - same version     → the existing release's files are replaced, so it
+#                        always carries the latest build of that version
+# Afterwards every other release (and its tag) is deleted, so only the latest
+# release is ever available. Bump the version in build.js (both headers) to
+# publish under a new version number.
+#
+# Stable download links for users / Vencord "Online Themes":
+#   https://github.com/<owner>/<repo>/releases/latest/download/theme.css
+#   https://github.com/<owner>/<repo>/releases/latest/download/win7-aero-glass.css
+
+name: Build & release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build theme
+        run: bun run build
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(grep -m1 -oP '@version\s+\K[0-9][^\s]*' build.js)
+          if [ -z "$version" ]; then
+            echo "::error::Could not read @version from build.js"
+            exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          files="theme.css win7-aero-glass.css"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, replacing its files"
+            gh release upload "$TAG" $files --clobber
+          else
+            echo "Creating release $TAG"
+            gh release create "$TAG" $files \
+              --target "$GITHUB_SHA" \
+              --title "Windows 7 Aero $TAG" \
+              --generate-notes
+          fi
+
+      - name: Delete older releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' |
+            while read -r old; do
+              if [ "$old" != "$TAG" ]; then
+                echo "Deleting release $old"
+                gh release delete "$old" --cleanup-tag --yes
+              fi
+            done
