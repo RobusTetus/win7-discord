@@ -1,0 +1,122 @@
+# Windows 7 Aero for Discord
+
+A light, faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.com/Vencord/Vesktop) and Discord with Vencord. It uses [7.css](https://github.com/khang-nd/7.css) inlined into a CSS cascade layer (`@layer win7`) as its visual foundation, paired with authentic Aero Glass title bars, Windows Explorer sidebars, high-contrast typography, and classic beveled buttons.
+
+## Features
+
+- **Light & Dark:** follows Discord's appearance setting. *Light* is a faithful Windows 7 Aero look; *Dark*, *Darker* and *Midnight* get a matching dark Aero glass variant. Nitro client themes are neutralised so they don't paint over the Aero surfaces.
+- **Authentic Windows 7 push buttons:** the exact 7.css glossy gradient, always drawn in the unfocused state (no default-button glow or focus rectangle), with Windows 7's state animation: a quick fade to blue on hover, a slow fade back out, and an instant press. Windows-style disabled buttons. Like Windows 7, there are no coloured buttons: destructive actions use red text.
+- **100% Self-Contained:** `7.css` is inlined directly into `theme.css` with all icons and assets embedded as base64 data URIs. No external CDN requests needed.
+- **High-Contrast Typography:** No light-on-light text! All labels, timestamps, member statuses, and channel names use high-contrast Windows 7 colors with crisp contrast on light surfaces.
+- **Aero Glass Headers:** Realistic Aero top sheen with subtle title glows.
+- **Windows 7 caption buttons:** glossy minimize/maximize and the wide red close button when using Discord's title bar in Vesktop.
+- **Windows Explorer Sidebars:** Channel navigation pane with classic hover/selection highlights. Categories are drawn as a classic Windows 7 TreeView, with `+`/`−` expander boxes and dotted connector lines to their channels.
+- **Classic Win7 Controls:** Authentic beveled buttons, Aero blue primary actions, Notepad-style code blocks, and desktop context menus.
+- **Layer Isolation:** 7.css's bare element rules (`button`, `[role=button]`, `input`, `[role=tooltip]`, …) are reverted in a later cascade layer (`@layer win7-isolate`), so they never leak onto Discord's UI, while Discord's own sizing and layout rules stay untouched.
+
+## Install
+
+### Vesktop
+
+1. Download `theme.css` from [Releases](../../releases).
+2. Copy it into Vesktop's themes folder:
+   - Linux: `~/.config/vesktop/themes/`
+   - Linux (Flatpak): `~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/`
+   - Windows: `%APPDATA%\vesktop\themes\`
+   - macOS: `~/Library/Application Support/vesktop/themes/`
+
+   (You can open the folder with **Vencord Settings → Themes → Open Themes Folder**.)
+3. In **Vencord Settings → Themes**, enable **Windows 7 Aero**.
+
+Switch Discord's **Appearance** between Light and Dark to choose the classic Aero or the dark glass variant.
+
+### Aero Glass (window transparency)
+
+`win7-aero-glass.css` is an optional add-on that turns the window frame (title bar, server rail) into real translucent Aero glass, while channel list, chat and member list stay frosted but readable — the way Windows 7 did it.
+
+1. Put `win7-aero-glass.css` in the themes folder next to `theme.css` and enable **both**.
+2. **Linux / macOS:** Vencord Settings → enable **Enable window transparency**, then fully restart Vesktop.
+   **Windows:** Vesktop Settings → **Transparency Options** → *Acrylic* (blur) or *Mica*, then fully restart.
+3. Blur behind the window comes from your compositor:
+   - **KDE Plasma:** install the *Better Blur* KWin effect (`kwin-effects-forceblur`) and add `vesktop` to its window-class list.
+   - **GNOME:** *Blur my Shell* → Applications → add Vesktop.
+
+Without blur the desktop shows through sharply, so you may want lower transparency. Tune it in QuickCSS:
+
+```css
+:root {
+  --w7a-glass-tint: rgba(110, 165, 225, 0.3); /* frame colour, like Win7 "Color and Appearance" */
+  --w7a-pane-alpha: 74%;                      /* channel list + member list opacity */
+  --w7a-client-alpha: 86%;                    /* chat opacity */
+}
+```
+
+Button animation speed can be tuned the same way (Windows 7-like defaults shown):
+
+```css
+:root {
+  --w7a-btn-fade-in: 0.2s;  /* normal → hover, and release after a click */
+  --w7a-btn-fade-out: 1s;   /* hover → normal */
+}
+```
+
+Don't enable the add-on without window transparency: the frame would just show the window's solid fallback colour.
+
+### Discord with Vencord
+
+Same as above, using Vencord's themes folder, or paste the raw GitHub URL of `theme.css` into the **Online Themes** field.
+
+## Building from Source
+
+Requirements: [Bun](https://bun.sh) (or Node.js).
+
+```bash
+# Install dependencies
+bun install
+
+# Compile the standalone theme.css
+bun run build
+```
+
+With [pixi](https://pixi.sh) you can just run `pixi run build` (it provides Bun and installs dependencies).
+
+While developing, symlink the output into the themes folder so a rebuild is picked up by Vesktop:
+
+```bash
+ln -sf "$PWD/theme.css" ~/.config/vesktop/themes/win7-aero.css
+```
+
+This runs [build.js](build.js), which inlines 7.css and compiles all Sass modules in `src/` into a single, distribution-ready `theme.css`.
+
+## Project Structure
+
+```
+├── build.js             # Build script (inlines 7.css and runs Dart Sass)
+├── package.json
+├── theme.css            # Compiled distribution theme
+├── win7-aero-glass.css  # Compiled optional glass add-on
+└── src/
+    ├── theme.scss       # Master stylesheet entry
+    ├── glass.scss       # Entry for the glass add-on (win7-aero-glass.css)
+    ├── _variables.scss  # Aero palette, gradients, fonts, cls() class matcher
+    ├── _base.scss       # Light (Aero) + Dark (Aero glass) palettes as --w7a-* variables
+    ├── _surfaces.scss   # Aero titlebars, sidebars, panels, chat client area
+    ├── _controls.scss   # Windows 7 buttons, text boxes, and scrollbars
+    ├── _channels.scss   # Explorer channel list hover & selection states
+    ├── _messages.scss   # Chat stream, Notepad code blocks, embeds, reactions
+    ├── _modals.scss     # Windows 7 dialog windows & desktop context menus
+    ├── _selection.scss  # Aero blue text selection and tooltips
+    ├── _fixes.scss      # Settings pages, quick switcher, autocomplete
+    ├── _win7-isolate.scss # Cascade layer that stops 7.css element rules leaking onto Discord
+    └── _win7-layer.scss # GENERATED by build.js (7.css wrapped in @layer win7)
+```
+
+## Writing selectors
+
+Discord's class names are generated (`name__2ea32`, `panels_c48ade`) and change hash between builds. Use the `cls()` helper from `_variables.scss` instead of `[class*="…"]`:
+
+```scss
+#app-mount #{cls(panels)} { … }   // matches `panels_xxxx`, but not `panelsWrapper_xxxx`
+```
+
+Prefer stable attributes where Discord provides them (`li[id^="chat-messages-"]`, `a[data-list-item-id^="channels___"]`, `[role="menu"]`, `[role="dialog"]`).
