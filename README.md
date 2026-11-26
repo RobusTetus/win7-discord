@@ -35,7 +35,7 @@ Switch Discord's **Appearance** between Light and Dark to choose the classic Aer
 
 `win7-aero-glass.css` is an optional add-on that turns the window frame (title bar, server rail) into real translucent Aero glass, while channel list, chat and member list stay frosted but readable — the way Windows 7 did it.
 
-1. Put `win7-aero-glass.css` in the themes folder next to `theme.css` and enable **both**.
+1. Download `win7-aero-glass.css` from [Releases](../../releases), put it in the themes folder next to `theme.css` and enable **both**.
 2. **Linux / macOS:** Vencord Settings → enable **Enable window transparency**, then fully restart Vesktop.
    **Windows:** Vesktop Settings → **Transparency Options** → *Acrylic* (blur) or *Mica*, then fully restart.
 3. Blur behind the window comes from your compositor:
@@ -65,7 +65,11 @@ Don't enable the add-on without window transparency: the frame would just show t
 
 ### Discord with Vencord
 
-Same as above, using Vencord's themes folder, or paste the raw GitHub URL of `theme.css` into the **Online Themes** field.
+Same as above, using Vencord's themes folder, or paste the latest-release download URL into the **Online Themes** field:
+
+```
+https://github.com/<owner>/<repo>/releases/latest/download/theme.css
+```
 
 ## Building from Source
 
@@ -89,13 +93,15 @@ ln -sf "$PWD/theme.css" ~/.config/vesktop/themes/win7-aero.css
 
 This runs [build.js](build.js), which inlines 7.css and compiles all Sass modules in `src/` into a single, distribution-ready `theme.css`.
 
+The built CSS files are not committed. A GitHub Actions workflow builds them on every push to `main` and publishes them as the latest release.
+
 ## Project Structure
 
 ```
 ├── build.js             # Build script (inlines 7.css and runs Dart Sass)
 ├── package.json
-├── theme.css            # Compiled distribution theme
-├── win7-aero-glass.css  # Compiled optional glass add-on
+├── theme.css            # Build output (not in git, published via Releases)
+├── win7-aero-glass.css  # Build output for the glass add-on (not in git)
 ├── fonts/selawik/       # Selawik WOFF2 files + OFL license (embedded by build.js)
 └── src/
     ├── theme.scss       # Master stylesheet entry

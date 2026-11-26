@@ -16,7 +16,7 @@ pixi run build        # or: bun install && bun run build
 
 Vencord metadata headers (`@name`, `@version`) live in `build.js` as `VENCORD_HEADER` / `GLASS_HEADER`. Bump both versions together.
 
-`theme.css` and `win7-aero-glass.css` are build outputs, but they're committed because they're what users download. Always rebuild after editing `src/` and never hand-edit the outputs.
+`theme.css` and `win7-aero-glass.css` are build outputs and are **gitignored**. Users get them only from GitHub Releases, which the workflow publishes. Never commit them, never hand-edit them, and rebuild after editing `src/`.
 
 **Local testing (Flatpak Vesktop):** the themes folder is
 `~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/`. Flatpak can't follow symlinks into
