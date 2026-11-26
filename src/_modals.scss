@@ -1,0 +1,105 @@
+// ============================================================================
+// Modals, Popouts, Context Menus — Windows 7 Dialog Windows & Desktop Menus
+// ============================================================================
+@use "variables" as *;
+
+// ---------------------------------------------------------------------------
+// Windows 7 Context Menus
+// Classic #f0f0f0 background, 1px border with drop shadow
+// ---------------------------------------------------------------------------
+#app-mount #{cls(menu)}[role="menu"] {
+  background: var(--w7a-menu-bg) !important;
+  border: 1px solid var(--w7a-menu-border) !important;
+  border-radius: 2px !important;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.22) !important;
+
+  // Context menu item. Highlight drawn with box-shadow, not border, so the
+  // item doesn't grow by 2px and push the rest of the menu around on hover.
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"] {
+    color: var(--w7a-menu-text) !important;
+    border-radius: 3px;
+
+    // Windows 7 Blue Gradient Menu Hover
+    &:hover,
+    &#{cls(focused)} {
+      background: var(--w7a-menu-hover-bg) !important;
+      box-shadow: inset 0 0 0 1px var(--w7a-menu-hover-border) !important;
+      color: var(--w7a-menu-text) !important;
+
+      svg {
+        color: var(--w7a-menu-text) !important;
+      }
+    }
+
+    // Danger item (e.g. Delete, Kick)
+    &#{cls(colorDanger)} {
+      color: var(--w7a-btn-danger-text) !important;
+
+      &:hover,
+      &#{cls(focused)} {
+        background: var(--w7a-menu-hover-bg) !important;
+        box-shadow: inset 0 0 0 1px var(--w7a-menu-hover-border) !important;
+        color: var(--w7a-btn-danger-text) !important;
+      }
+    }
+  }
+
+  // Menu separator line
+  #{cls(separator)} {
+    border-bottom: 1px solid var(--w7a-menu-sep);
+    box-shadow: 0 1px 0 var(--w7a-menu-sep-hi);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Modals — Windows 7 Dialog Box Chrome
+// Discord renders every modal as [role=dialog] > .root_ > (header, content, footer)
+// ---------------------------------------------------------------------------
+$modal-root: '[role="dialog"] > #{cls(root)}';
+
+#app-mount #{$modal-root} {
+  background: var(--w7a-dialog-bg);
+  border: 1px solid var(--w7a-dialog-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.6);
+
+  // Modal header with Aero glass top
+  > #{cls(header)} {
+    background: var(--w7a-glass);
+    border-bottom: 1px solid var(--w7a-glass-border);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+
+    :is(h1, h2, h3) {
+      color: var(--w7a-glass-text);
+      font-weight: 600;
+      text-shadow: var(--w7a-glass-glow);
+    }
+  }
+
+  // Modal body
+  > #{cls(content)} {
+    background: var(--w7a-dialog-bg);
+    color: var(--w7a-text);
+  }
+
+  // Modal footer with standard gray action bar
+  > #{cls(footer)} {
+    background: var(--w7a-dialog-footer-bg);
+    border-top: 1px solid var(--w7a-dialog-footer-border);
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Popouts / Flyouts
+// ---------------------------------------------------------------------------
+#app-mount #{cls(popout)} {
+  background: var(--w7a-popout-bg);
+  border: 1px solid var(--w7a-popout-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}

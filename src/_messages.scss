@@ -1,0 +1,193 @@
+// ============================================================================
+// Messages — Chat stream, embeds, Notepad code blocks, mentions, reactions
+// ============================================================================
+@use "variables" as *;
+
+// ---------------------------------------------------------------------------
+// Base message row & text
+// ---------------------------------------------------------------------------
+// Discord gives every message row a stable id: <li id="chat-messages-…">.
+#app-mount li[id^="chat-messages-"] > #{cls(message)} {
+  [id^="message-content-"] {
+    color: var(--w7a-text);
+  }
+
+  // Username
+  [id^="message-username-"] #{cls(username)} {
+    font-weight: 600;
+  }
+
+  // Chat message timestamp (clear contrast!)
+  #{cls(timestamp)} {
+    color: var(--w7a-text-muted);
+  }
+
+  // Hover state (Aero blue translucent highlight)
+  &:hover {
+    background: var(--w7a-message-hover);
+  }
+
+  // Mentioned message row (Windows 7 notification highlight).
+  // Inset shadow instead of border-left so the message content doesn't shift.
+  &#{cls(mentioned)} {
+    background: var(--w7a-mention-bg);
+    box-shadow: inset 3px 0 0 var(--w7a-mention-bar);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Message Markdown typography
+// ---------------------------------------------------------------------------
+#app-mount #{cls(markup)} {
+  color: var(--w7a-text);
+
+  h1, h2, h3, h4 {
+    color: var(--w7a-heading);
+    font-weight: 600;
+  }
+
+  strong {
+    color: var(--text-strong);
+  }
+
+  a {
+    color: var(--w7a-link);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--w7a-link-hover);
+      text-decoration: underline;
+    }
+  }
+
+  // Inline code
+  code:not(pre > code) {
+    background: var(--w7a-inline-code-bg);
+    border: 1px solid var(--w7a-inline-code-border);
+    border-radius: 2px;
+    color: var(--w7a-inline-code-text);
+    font-family: $font-mono;
+    padding: 1px 4px;
+    font-size: 85%;
+  }
+
+  // Windows 7 Notepad Style Code Blocks (<pre> is just a wrapper; style the
+  // inner <code> only, otherwise you get a double border)
+  pre {
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  pre > code {
+    background: var(--w7a-code-bg) !important;
+    border: 1px solid var(--w7a-code-border) !important;
+    border-radius: 2px !important;
+    color: var(--w7a-code-text) !important;
+    font-family: $font-mono !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  // Windows 7 Quote bar (Discord draws the bar as a separate divider element)
+  #{cls(blockquoteDivider)} {
+    background: var(--w7a-quote-bar);
+  }
+
+  blockquote {
+    background: var(--w7a-quote-bg);
+    border-radius: 0 3px 3px 0;
+    color: var(--w7a-quote-text);
+    padding: 3px 8px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Embeds — Windows 7 Dialog Box panel style
+// ---------------------------------------------------------------------------
+#app-mount #{cls(embedFull)} {
+  background: var(--w7a-embed-bg);
+  // border-left (accent colour) is set inline by Discord; leave it alone
+  border-top: 1px solid var(--w7a-embed-border);
+  border-right: 1px solid var(--w7a-embed-border);
+  border-bottom: 1px solid var(--w7a-embed-border);
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  #{cls(embedTitle)} {
+    color: var(--w7a-group);
+    font-weight: 600;
+  }
+
+  #{cls(embedDescription)} {
+    color: var(--w7a-text);
+  }
+
+  #{cls(embedFieldName)} {
+    color: var(--w7a-heading);
+    font-weight: 600;
+  }
+
+  #{cls(embedFieldValue)} {
+    color: var(--w7a-text-secondary);
+  }
+
+  #{cls(embedFooterText)} {
+    color: var(--w7a-text-muted);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reactions — Windows 7 Push Buttons
+// ---------------------------------------------------------------------------
+#app-mount #{cls(reaction)} {
+  @include aero-face(n);
+  background: $aero-face-bg;
+  border: 1px solid var(--w7a-btn-border);
+  border-radius: 3px;
+  box-shadow: var(--w7a-btn-shadow);
+  transition: fade($fade-out);
+
+  #{cls(reactionCount)} {
+    color: var(--w7a-text) !important;
+    font-weight: 600;
+  }
+
+  &:hover {
+    @include aero-face(h);
+    border-color: var(--w7a-btn-hover-border);
+    transition: fade($fade-in);
+  }
+
+  &:active {
+    @include aero-face(p);
+    border-color: var(--w7a-btn-active-border);
+    box-shadow: var(--w7a-btn-active-shadow);
+    transition: none;
+  }
+
+  // Active / User reacted (Windows 7 selected blue button)
+  &#{cls(reactionMe)} {
+    background: var(--w7a-item-sel-bg);
+    border-color: var(--w7a-item-sel-border);
+
+    #{cls(reactionCount)} {
+      color: var(--w7a-item-sel-text) !important;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Date Dividers ("Today", "Yesterday") — Windows 7 Pill badge
+// ---------------------------------------------------------------------------
+#app-mount #{cls(divider)}#{cls(hasContent)} {
+  border-color: var(--w7a-group-rule);
+
+  > #{cls(content)} {
+    background: var(--w7a-pill-bg);
+    border: 1px solid var(--w7a-pill-border);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    color: var(--w7a-group);
+    font-weight: 600;
+    padding: 2px 10px;
+  }
+}
