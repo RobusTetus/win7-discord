@@ -1,0 +1,226 @@
+// ============================================================================
+// Channels — Explorer folder/item list selection & category headers
+//
+// Text/icon colours of unselected items come from the --channels-default /
+// --interactive-* tokens in _base.scss; here we only paint the Explorer-style
+// hover and selection boxes.
+// ============================================================================
+@use "sass:math";
+@use "variables" as *;
+
+// Stable hooks: Discord tags every channel / DM link with data-list-item-id.
+// Discord paints a channel row's hover/selection on `.wrapper_ .link_`.
+$channel-link: ':is(a[data-list-item-id^="channels___"], #{cls(containerDefault)} #{cls(link)})';
+
+// ---------------------------------------------------------------------------
+// Categories → classic Windows 7 TreeView (regedit / 7.css `tree-view`):
+// a 9×9 glossy box with a +/− glyph instead of Discord's arrow, plain
+// mixed-case node text, and dotted connector lines from the category down
+// to each of its channels.
+//
+// Discord's channel list is flat: categories and channels are sibling <li>s,
+// so the connector is drawn on every channel row that follows a category
+// (a vertical dotted line through the row plus a horizontal stub to the
+// channel); the last channel before the next category only gets the upper
+// half of the vertical line, giving the └ corner.
+// ---------------------------------------------------------------------------
+$tree-box: 9px;
+$tree-spine: 12px;          // x of the vertical line, measured from the <li>'s left edge
+$tree-indent: 18px;         // extra indent for channels (one tree level)
+$tree-text-gap: 6px;       // space between the +/− box and the category name
+$tree-row-mid: 17px;        // y of the stub (half a channel row)
+$tree-wrapper-gap: 8px;     // Discord's own left margin on the channel row
+$tree-child-indent: 28px;   // channel padding: icons land just right of the category text
+
+$category: '#{cls(containerDefault)}:has([aria-expanded])';
+$channel: '#{cls(containerDefault)}:not(:has([aria-expanded]))';
+
+// The category's clickable row is pulled flush with the <li>'s left edge
+// (Discord's own left margins/padding zeroed), so the box can be positioned
+// inside that row — vertically centred on the text — while its x still
+// matches the channel connector lines, which are measured from the <li>.
+#app-mount #{$category} {
+  padding-left: 0 !important;
+
+  #{cls(wrapper)} {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+}
+
+#app-mount #{$category} [aria-expanded] {
+  position: relative !important;
+  margin-left: 0 !important;
+  padding-left: $tree-spine + math.ceil($tree-box * 0.5) + $tree-text-gap !important;
+  display: flex;
+  align-items: center;
+
+  // Hide Discord's chevron
+  > svg {
+    display: none !important;
+  }
+
+  // The +/− box. It's a pseudo-element of the clickable [aria-expanded]
+  // element, so clicking it still collapses / expands the category.
+  // Discord already uses this ::before, hence the resets.
+  &::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: auto !important;
+    left: $tree-spine - math.floor($tree-box * 0.5) !important;
+    top: calc(50% - #{math.floor($tree-box * 0.5)}) !important;
+    z-index: 1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    mask: none !important;
+    clip-path: none !important;
+    box-sizing: border-box;
+    width: $tree-box !important;
+    height: $tree-box !important;
+    margin: 0 !important;
+    border: 1px solid var(--w7a-tree-box-border);
+    border-radius: 1px;
+    // Glyph bars drawn as gradients so they stay pixel-crisp
+    background:
+      linear-gradient(var(--w7a-tree-glyph), var(--w7a-tree-glyph)) center / 5px 1px no-repeat,
+      linear-gradient(var(--w7a-tree-glyph), var(--w7a-tree-glyph)) center / 1px 5px no-repeat,
+      var(--w7a-tree-box-bg);
+  }
+
+  // Expanded → minus (drop the vertical bar)
+  &[aria-expanded="true"]::before {
+    background:
+      linear-gradient(var(--w7a-tree-glyph), var(--w7a-tree-glyph)) center / 5px 1px no-repeat,
+      var(--w7a-tree-box-bg);
+  }
+
+  // Line from under the box down to the first channel (overshoots the row
+  // a little so it meets the channel's line across Discord's row padding)
+  &[aria-expanded="true"]::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: auto !important;
+    left: $tree-spine !important;
+    top: calc(50% + #{math.ceil($tree-box * 0.5)}) !important;
+    bottom: -4px !important;
+    width: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-left: 1px dotted var(--w7a-tree-line) !important;
+    opacity: 1 !important;
+    pointer-events: none;
+  }
+
+  // Win7 TreeView node text: Segoe UI 9pt, regular weight
+  #{cls(name)} {
+    &,
+    * {
+      font-family: var(--font-primary) !important;
+      font-size: 12px !important;
+      font-weight: 400 !important;
+      line-height: 16px !important;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    color: var(--w7a-tree-text) !important;
+  }
+
+  &:hover #{cls(name)} {
+    color: var(--w7a-link) !important;
+  }
+}
+
+// Channels under a category: one level deeper + dotted connectors
+#app-mount #{$category} ~ #{$channel} {
+  position: relative;
+  padding-left: $tree-child-indent;
+
+  // Vertical line (full row height so consecutive rows join up)
+  &::before {
+    content: "";
+    position: absolute;
+    left: $tree-spine;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dotted var(--w7a-tree-line);
+    pointer-events: none;
+  }
+
+  // Horizontal stub to the channel
+  &::after {
+    content: "";
+    position: absolute;
+    left: $tree-spine + 1px;
+    top: $tree-row-mid;
+    width: $tree-child-indent + $tree-wrapper-gap - $tree-spine - 1px;
+    border-top: 1px dotted var(--w7a-tree-line);
+    pointer-events: none;
+  }
+
+  // Last child: stop the vertical line at the stub (└)
+  &:not(:has(+ #{$channel}))::before {
+    bottom: auto;
+    height: $tree-row-mid + 1px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Hover channel item — Windows 7 Explorer hover gradient with blue border
+// ---------------------------------------------------------------------------
+@mixin explorer-hover {
+  background: var(--w7a-item-hover-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--w7a-item-hover-border) !important;
+  border-radius: 3px;
+
+  :is(#{cls(name)}, svg) {
+    color: var(--w7a-item-hover-text) !important;
+  }
+}
+
+@mixin explorer-selected {
+  background: var(--w7a-item-sel-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--w7a-item-sel-border) !important;
+  border-radius: 3px;
+
+  :is(#{cls(name)}, svg) {
+    color: var(--w7a-item-sel-text) !important;
+  }
+
+  #{cls(name)} {
+    font-weight: 600;
+  }
+}
+
+// Server channels (the selected rule is more specific, so it wins on hover)
+#app-mount #{$channel-link}:hover {
+  @include explorer-hover;
+}
+
+#app-mount #{cls(modeSelected)} #{$channel-link} {
+  @include explorer-selected;
+}
+
+// Direct messages list
+// (nav rows like Friends / Nitro are push buttons instead, see _controls.scss)
+#app-mount #{cls(privateChannels)} #{cls(interactive)}:not(#{$dm-nav-button}) {
+  &:hover:not(#{cls(interactiveSelected, selected)}) {
+    @include explorer-hover;
+  }
+
+  &:is(#{cls(interactiveSelected, selected)}) {
+    @include explorer-selected;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Unread indicator pill — Windows 7 Aero blue glow
+// ---------------------------------------------------------------------------
+#app-mount #{cls(containerDefault)} #{cls(unread)} {
+  background: var(--w7a-unread);
+  box-shadow: 0 0 4px var(--w7a-unread-glow);
+}
