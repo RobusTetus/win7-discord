@@ -1,0 +1,13 @@
+[workspace]
+authors = ["Robin Tetour <git@robtet.dev>"]
+channels = ['conda-forge']
+name = "win7-discord"
+platforms = ['linux-64']
+version = "0.1.0"
+
+[tasks]
+install = "bun install"
+build = { cmd = "bun run build", depends-on = ["install"] }
+
+[dependencies]
+bun = ">=1.4.2,<2"

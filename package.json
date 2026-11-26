@@ -1,0 +1,14 @@
+{
+  "name": "win7-discord",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "build": "bun run build.js"
+  },
+  "dependencies": {
+    "7.css": "^0.21.1"
+  },
+  "devDependencies": {
+    "sass": "^1.108.0"
+  }
+}
