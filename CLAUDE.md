@@ -60,7 +60,7 @@ Cascade order (lowest to highest): `@layer win7` (7.css), then `@layer win7-isol
 
 ## Working notes
 
-- The project is not a git repo yet.
+- Git repo on branch `main`, no remote yet. Keep commits atomic (one logical change each, source and rebuilt CSS can go together).
 - `.github/workflows/release.yml` builds on every push to `main` and publishes release `v<@version from build.js>` with `theme.css` and `win7-aero-glass.css`. The same version replaces the release's files, and a bumped version creates a new release, then deletes every other release and its tag, so only the latest release exists.
 - `skills/` is unrelated to the theme and holds a generic agent skill.
 - Update README.md (Features, Project Structure, QuickCSS variables) when behaviour or files change.
