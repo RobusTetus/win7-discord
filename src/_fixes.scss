@@ -1,0 +1,103 @@
+// ============================================================================
+// Settings pages, Quick Switcher & Autocomplete
+//
+// General text contrast is handled by the --text-* / --header-* tokens in
+// _base.scss. 7.css leak isolation lives in _win7-isolate.scss (as a cascade
+// layer, so it never overrides Discord's own sizing/layout rules).
+// ============================================================================
+@use "variables" as *;
+
+#app-mount {
+  // Settings Pages (Account, Voice, Appearance, Vencord, etc.)
+  #{cls(standardSidebarView)} {
+    // Left settings navigation
+    #{cls(sidebarRegion)} {
+      background: var(--w7a-sidebar-bg);
+      border-right: 1px solid var(--w7a-pane-border);
+
+      #{cls(header)} {
+        color: var(--w7a-group) !important;
+        font-weight: 700;
+      }
+
+      #{cls(item)} {
+        color: var(--w7a-text);
+        border-radius: 3px;
+
+        &:hover {
+          background: var(--w7a-item-hover-bg);
+          box-shadow: inset 0 0 0 1px var(--w7a-item-hover-border);
+          color: var(--w7a-item-hover-text);
+        }
+
+        &#{cls(selected)} {
+          background: var(--w7a-item-sel-bg) !important;
+          box-shadow: inset 0 0 0 1px var(--w7a-item-sel-border);
+          color: var(--w7a-item-sel-text) !important;
+          font-weight: 600;
+        }
+      }
+    }
+
+    // Right settings content
+    #{cls(contentRegion)} {
+      background: var(--w7a-window-bg);
+
+      h2 {
+        color: var(--w7a-group) !important;
+        font-weight: 600;
+      }
+
+      #{cls(sectionTitle)} {
+        color: var(--w7a-heading) !important;
+        font-weight: 600;
+      }
+
+      #{cls(description)} {
+        color: var(--w7a-text-secondary) !important;
+      }
+
+      // Settings card panels
+      #{cls(card)} {
+        background: var(--card-background-default);
+        border: 1px solid var(--w7a-group-rule);
+        border-radius: 4px;
+      }
+    }
+  }
+
+  // Quick Switcher (Ctrl+K)
+  #{cls(quickswitcher)} {
+    background: var(--w7a-popout-bg);
+    border: 1px solid var(--w7a-popout-border);
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+    input {
+      background: var(--w7a-input-bg);
+      color: var(--w7a-input-text);
+    }
+
+    #{cls(result)} {
+      color: var(--w7a-text);
+
+      &[aria-selected="true"] {
+        background: var(--w7a-item-sel-bg);
+        color: var(--w7a-item-sel-text);
+      }
+    }
+  }
+
+  // Autocomplete popups (mentions, slash commands, emoji)
+  #{cls(autocomplete)} {
+    background: var(--w7a-menu-bg);
+    border: 1px solid var(--w7a-menu-border);
+    border-radius: 3px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+
+    :is(#{cls(clickable)}[aria-selected="true"], #{cls(selected)}) {
+      background: var(--w7a-item-sel-bg);
+      color: var(--w7a-item-sel-text);
+    }
+  }
+}

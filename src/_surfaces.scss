@@ -1,0 +1,208 @@
+// ============================================================================
+// Surfaces — Aero title bars, Explorer navigation panes, panels, chat area
+// Colours come from the --w7a-* palette in _base.scss (light + dark).
+// ============================================================================
+@use "variables" as *;
+
+// ---------------------------------------------------------------------------
+// Server list (Guilds) — Aero frosted glass rail
+// ---------------------------------------------------------------------------
+#app-mount #{cls(guilds)} {
+  background: var(--w7a-guilds-bg);
+  border-right: 1px solid var(--w7a-pane-border);
+  box-shadow: inset -1px 0 0 var(--w7a-pane-highlight);
+
+  // inner tree paints an opaque --background-base-lowest over the rail
+  #{cls(tree)} {
+    background: transparent;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Channels sidebar & Private channels — Windows 7 Explorer Navigation Pane
+// ---------------------------------------------------------------------------
+#app-mount :is(#{cls(privateChannels)}, #{cls(sidebar)}) {
+  background: var(--w7a-sidebar-bg);
+  border-right: 1px solid var(--w7a-pane-border);
+  box-shadow: inset -1px 0 0 var(--w7a-pane-highlight);
+}
+
+// ---------------------------------------------------------------------------
+// Window title bar — Discord's own title bar (Vesktop "Discord titlebar"
+// option, and the visual-refresh top bar holding the page title)
+// ---------------------------------------------------------------------------
+#app-mount :is(#{cls(titleBar)}, #{cls(base)} > #{cls(bar)}) {
+  background: var(--w7a-glass);
+  border-bottom: 1px solid var(--w7a-glass-border);
+  box-shadow: inset 0 1px 0 var(--w7a-glass-highlight);
+  color: var(--w7a-glass-text);
+  text-shadow: var(--w7a-glass-glow);
+}
+
+// ---------------------------------------------------------------------------
+// Page / channel header — Windows 7 Aero Glass Command Bar
+// ---------------------------------------------------------------------------
+// (only <section class="title_…">: `.title_.container_` also matches the
+//  "Online – 27" list headings, which must not look like a title bar)
+#app-mount section#{cls(title)},
+#app-mount #{cls(privateChannels)} #{cls(searchBar)} {
+  background: var(--w7a-glass);
+  border-bottom: 1px solid var(--w7a-glass-border);
+  box-shadow: inset 0 1px 0 var(--w7a-glass-highlight), 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  // Classic Windows 7 title glow
+  :is(h1, h2, h3) {
+    color: var(--w7a-glass-text);
+    font-weight: 600;
+    text-shadow: var(--w7a-glass-glow);
+  }
+
+  // Action icons in header
+  :is(#{cls(iconWrapper)}, #{cls(icon)}) {
+    color: var(--w7a-glass-icon);
+  }
+
+  #{cls(iconWrapper)}:hover :is(#{cls(icon)}, svg) {
+    color: var(--w7a-link);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Main Chat & Content Area — Windows 7 client window
+// ---------------------------------------------------------------------------
+#app-mount :is(#{cls(chatContent)}, #{cls(page)}, #{cls(tabBody)}) {
+  background: var(--w7a-window-bg);
+}
+
+#app-mount #{cls(chat)} > #{cls(content)} {
+  background: var(--w7a-chat-bg);
+}
+
+// ---------------------------------------------------------------------------
+// User & Voice status panels — Windows 7 taskbar-style status bar
+// (no margin: in the visual refresh this panel is absolutely positioned)
+// ---------------------------------------------------------------------------
+#app-mount #{cls(panels)} {
+  background: var(--w7a-panel-bg);
+  border: 1px solid var(--w7a-pane-border);
+  border-radius: var(--w7a-radius);
+  box-shadow: inset 0 1px 0 var(--w7a-glass-highlight), 0 1px 3px rgba(0, 0, 0, 0.12);
+
+  #{cls(nameTag)} {
+    color: var(--w7a-text);
+    font-weight: 600;
+  }
+
+  #{cls(subtext)} {
+    color: var(--w7a-text-secondary);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Members List — Windows 7 Explorer Details Pane
+// ---------------------------------------------------------------------------
+#app-mount #{cls(membersWrap)} {
+  background: var(--w7a-members-bg);
+  border-left: 1px solid var(--w7a-pane-border);
+
+  // Classic Windows 7 Group Header (e.g. ONLINE, OFFLINE, ROLE NAMES)
+  #{cls(membersGroup)} {
+    color: var(--w7a-group);
+    font-weight: 600;
+    // inset shadow instead of a border so the virtualised list's row heights stay intact
+    box-shadow: inset 0 -1px 0 var(--w7a-group-rule);
+  }
+
+  #{cls(member)} {
+    border-radius: var(--w7a-radius);
+
+    // box-shadow, not border: a border would shift the row by 1px on hover
+    &:hover {
+      background: var(--w7a-item-hover-bg);
+      box-shadow: inset 0 0 0 1px var(--w7a-item-hover-border);
+    }
+  }
+}
+
+// Discord paints the member list's inner element opaque, hiding the pane
+#app-mount #{cls(membersWrap)} #{cls(members)} {
+  --custom-channel-members-bg: transparent;
+  background: transparent;
+}
+
+// ---------------------------------------------------------------------------
+// App frame — Discord's full-window background layers. #app-mount paints the
+// Aero frame (--w7a-app-bg) once; these must not cover it. In glass mode
+// (win7-aero-glass.css) that frame becomes translucent.
+// ---------------------------------------------------------------------------
+#app-mount :is(#{cls(app)}, #{cls(app)} > *) > #{cls(bg)},
+#app-mount #{cls(app)} {
+  background: transparent;
+}
+
+// ---------------------------------------------------------------------------
+// Caption buttons — Windows 7 minimize / maximize / close cluster
+// (shown with Vesktop's "Discord titlebar"). The group hangs from the top
+// edge with rounded bottom corners; close is the wide red glossy button.
+// ---------------------------------------------------------------------------
+#app-mount #{cls(winButtons)} {
+  align-self: flex-start;
+  gap: 0;
+  margin-inline-end: 6px;
+
+  &::before {
+    display: none; // Discord's divider line
+  }
+}
+
+#app-mount #{cls(winButtons)} #{cls(winButton)} {
+  position: relative;
+  top: 0;
+  width: 27px;
+  height: 20px;
+  color: #ffffff;
+  background: var(--w7a-caption-bg);
+  border: 1px solid var(--w7a-caption-border);
+  border-top: 0;
+  border-left-width: 0;
+  box-shadow: var(--w7a-caption-shadow);
+  transition: background 0.2s, box-shadow 0.2s;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.5));
+  }
+
+  &:first-child {
+    border-left-width: 1px;
+    border-bottom-left-radius: 5px;
+  }
+
+  &:last-child {
+    border-bottom-right-radius: 5px;
+  }
+
+  &:hover {
+    background: var(--w7a-caption-hover-bg);
+    box-shadow: var(--w7a-caption-shadow), 0 0 8px rgba(130, 200, 255, 0.8);
+  }
+
+  &:active {
+    background: var(--w7a-caption-active-bg);
+  }
+
+  &#{cls(winButtonClose)} {
+    width: 45px;
+    background: var(--w7a-caption-close-bg);
+
+    &:hover {
+      background: var(--w7a-caption-close-hover-bg);
+      box-shadow: var(--w7a-caption-shadow), 0 0 8px rgba(255, 110, 80, 0.8);
+    }
+
+    &:active {
+      background: var(--w7a-caption-close-active-bg);
+    }
+  }
+}
