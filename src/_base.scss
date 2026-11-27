@@ -276,7 +276,8 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --w7a-glass-border: #0a121a;
   --w7a-glass-highlight: rgba(255, 255, 255, 0.18);
   --w7a-glass-text: #ffffff;
-  --w7a-glass-glow: 0 0 10px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.7);
+  // no dark halo: a blurred black shadow behind white text reads as a smudge
+  --w7a-glass-glow: none;
   --w7a-glass-icon: #c9dbea;
   --w7a-guilds-bg: linear-gradient(180deg, #1a2836 0%, #111b25 100%);
   --w7a-sidebar-bg: linear-gradient(180deg, #1d2a37 0%, #17222d 100%);

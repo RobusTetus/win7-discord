@@ -57,6 +57,12 @@
     text-shadow: var(--w7a-glass-glow);
   }
 
+  // Discord fades the end of the title area into its own (dark) background
+  // with a ::after gradient, which shows as a dark smear on the glass.
+  #{cls(children)}::after {
+    display: none;
+  }
+
   // Action icons in header
   :is(#{cls(iconWrapper)}, #{cls(icon)}) {
     color: var(--w7a-glass-icon);
