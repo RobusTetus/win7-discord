@@ -16,7 +16,7 @@ pixi run build        # or: bun install && bun run build
 
 Vencord metadata headers (`@name`, `@version`) live in `build.js` as `VENCORD_HEADER` / `GLASS_HEADER`. Bump both versions together.
 
-`theme.css` and `win7-aero-glass.css` are build outputs and are **gitignored**. Users get them only from GitHub Releases, which the workflow publishes. Never commit them, never hand-edit them, and rebuild after editing `src/`.
+`theme.css` and `win7-aero-glass.css` are build outputs and are **gitignored**. Users get them from GitHub Releases or from the orphan `dist` branch (raw.githubusercontent.com links, which Vencord's Online Themes needs), both published by the workflow. Never commit them, never hand-edit them, and rebuild after editing `src/`.
 
 **Local testing (Flatpak Vesktop):** the themes folder is
 `~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/`. Flatpak can't follow symlinks into
@@ -60,7 +60,7 @@ Cascade order (lowest to highest): `@layer win7` (7.css), then `@layer win7-isol
 
 ## Working notes
 
-- Git repo on branch `main`, no remote yet. Keep commits atomic (one logical change each, source and rebuilt CSS can go together).
-- `.github/workflows/release.yml` builds on every push to `main` and publishes release `v<@version from build.js>` with `theme.css` and `win7-aero-glass.css`. The same version replaces the release's files, and a bumped version creates a new release, then deletes every other release and its tag, so only the latest release exists.
+- Git repo on branch `main`, remote `origin` = github.com/RobusTetus/win7-discord. Keep commits atomic (one logical change each, source and rebuilt CSS can go together).
+- `.github/workflows/release.yml` builds on every push to `main` and publishes release `v<@version from build.js>` with `theme.css` and `win7-aero-glass.css`. The same version replaces the release's files, and a bumped version creates a new release, then deletes every other release and its tag, so only the latest release exists. It also force-pushes the built files as a single commit to the `dist` branch.
 - `skills/` is unrelated to the theme and holds a generic agent skill.
 - Update README.md (Features, Project Structure, QuickCSS variables) when behaviour or files change.

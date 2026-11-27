@@ -8,9 +8,11 @@
 # release is ever available. Bump the version in build.js (both headers) to
 # publish under a new version number.
 #
-# Stable download links for users / Vencord "Online Themes":
-#   https://github.com/<owner>/<repo>/releases/latest/download/theme.css
-#   https://github.com/<owner>/<repo>/releases/latest/download/win7-aero-glass.css
+# The built files are also force-pushed to the orphan `dist` branch (a single
+# commit, no history), because Vencord's "Online Themes" only loads from
+# allowed hosts such as raw.githubusercontent.com, not github.com downloads:
+#   https://raw.githubusercontent.com/RobusTetus/win7-discord/dist/theme.css
+#   https://raw.githubusercontent.com/RobusTetus/win7-discord/dist/win7-aero-glass.css
 
 name: Build & release
 
@@ -66,6 +68,20 @@ jobs:
               --title "Windows 7 Aero $TAG" \
               --generate-notes
           fi
+
+      - name: Publish dist branch
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          dir=$(mktemp -d)
+          cp theme.css win7-aero-glass.css "$dir"/
+          cd "$dir"
+          git init -q -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add theme.css win7-aero-glass.css
+          git commit -q -m "Build $TAG from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dist
 
       - name: Delete older releases
         env:
