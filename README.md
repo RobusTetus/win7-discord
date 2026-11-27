@@ -1,6 +1,6 @@
 # Windows 7 Aero for Discord
 
-A light, faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.com/Vencord/Vesktop) and Discord with Vencord. It uses [7.css](https://github.com/khang-nd/7.css) inlined into a CSS cascade layer (`@layer win7`) as its visual foundation, paired with authentic Aero Glass title bars, Windows Explorer sidebars, high-contrast typography, and classic beveled buttons.
+A faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.com/Vencord/Vesktop) and Discord with Vencord. It uses [7.css](https://github.com/khang-nd/7.css) inlined into a CSS cascade layer (`@layer win7`) as its visual foundation, paired with authentic Aero Glass title bars, Windows Explorer sidebars, high-contrast typography, and classic beveled buttons.
 
 ## Features
 
@@ -9,17 +9,29 @@ A light, faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://gi
 - **Segoe UI everywhere:** all text uses Segoe UI, the Windows 7 font. Where Segoe UI isn't installed (Linux, macOS), the theme falls back to an embedded copy of [Selawik](https://github.com/microsoft/Selawik), Microsoft's open-source Segoe UI substitute. Code blocks stay monospace.
 - **100% Self-Contained:** `7.css` is inlined directly into `theme.css` with all icons and assets embedded as base64 data URIs. No external CDN requests needed.
 - **High-Contrast Typography:** No light-on-light text! All labels, timestamps, member statuses, and channel names use high-contrast Windows 7 colors with crisp contrast on light surfaces.
-- **Aero Glass Headers:** Realistic Aero top sheen with subtle title glows.
+- **Aero Glass Headers:** Realistic Aero top sheen, with the classic white title glow in Light mode.
 - **Windows 7 caption buttons:** glossy minimize/maximize and the wide red close button when using Discord's title bar in Vesktop.
 - **Windows Explorer Sidebars:** Channel navigation pane with classic hover/selection highlights. Categories are drawn as a classic Windows 7 TreeView, with `+`/`−` expander boxes and dotted connector lines to their channels.
-- **Classic Win7 Controls:** Authentic beveled buttons, Aero blue primary actions, Notepad-style code blocks, and desktop context menus.
+- **Toggle buttons:** the Friends page tabs and the DM sidebar's Friends / Nitro / Shop / Quests rows are push buttons that stay pressed while selected. DM conversations stay Explorer list items.
+- **Windows 7 infotips:** tooltips are square-cornered gradient boxes with a thin border and soft shadow; their pointer arrow is recoloured to match the edge it grows out of.
+- **Classic Win7 Controls:** Authentic beveled buttons and text boxes, Windows 7 scrollbars, Notepad-style code blocks, and desktop context menus.
 - **Layer Isolation:** 7.css's bare element rules (`button`, `[role=button]`, `input`, `[role=tooltip]`, …) are reverted in a later cascade layer (`@layer win7-isolate`), so they never leak onto Discord's UI, while Discord's own sizing and layout rules stay untouched.
 
 ## Install
 
 ### Vesktop
 
-1. Download `theme.css` from [Releases](../../releases).
+**Online (auto-updating):** in **Vencord Settings → Themes → Online Themes**, add:
+
+```
+https://raw.githubusercontent.com/RobusTetus/win7-discord/dist/theme.css
+```
+
+Use the `raw.githubusercontent.com` link: Vencord blocks themes from `github.com` download links.
+
+**Offline:**
+
+1. Download `theme.css` from [Releases](https://github.com/RobusTetus/win7-discord/releases/latest).
 2. Copy it into Vesktop's themes folder:
    - Linux: `~/.config/vesktop/themes/`
    - Linux (Flatpak): `~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/`
@@ -35,7 +47,13 @@ Switch Discord's **Appearance** between Light and Dark to choose the classic Aer
 
 `win7-aero-glass.css` is an optional add-on that turns the window frame (title bar, server rail) into real translucent Aero glass, while channel list, chat and member list stay frosted but readable — the way Windows 7 did it.
 
-1. Download `win7-aero-glass.css` from [Releases](../../releases), put it in the themes folder next to `theme.css` and enable **both**.
+1. Add it next to `theme.css` and enable **both**: either as an Online Theme,
+
+   ```
+   https://raw.githubusercontent.com/RobusTetus/win7-discord/dist/win7-aero-glass.css
+   ```
+
+   or download `win7-aero-glass.css` from [Releases](https://github.com/RobusTetus/win7-discord/releases/latest) into the themes folder.
 2. **Linux / macOS:** Vencord Settings → enable **Enable window transparency**, then fully restart Vesktop.
    **Windows:** Vesktop Settings → **Transparency Options** → *Acrylic* (blur) or *Mica*, then fully restart.
 3. Blur behind the window comes from your compositor:
@@ -65,11 +83,7 @@ Don't enable the add-on without window transparency: the frame would just show t
 
 ### Discord with Vencord
 
-Same as above, using Vencord's themes folder, or paste the latest-release download URL into the **Online Themes** field:
-
-```
-https://github.com/<owner>/<repo>/releases/latest/download/theme.css
-```
+Same as above: add the `raw.githubusercontent.com` link(s) under **Online Themes**, or put the downloaded files into Vencord's themes folder.
 
 ## Building from Source
 
@@ -85,21 +99,25 @@ bun run build
 
 With [pixi](https://pixi.sh) you can just run `pixi run build` (it provides Bun and installs dependencies).
 
-While developing, symlink the output into the themes folder so a rebuild is picked up by Vesktop:
+While developing, copy the output into the themes folder after each build; Vencord reloads a theme when its file changes (transparency changes need a full restart):
 
 ```bash
-ln -sf "$PWD/theme.css" ~/.config/vesktop/themes/win7-aero.css
+cp theme.css win7-aero-glass.css ~/.config/vesktop/themes/
 ```
 
-This runs [build.js](build.js), which inlines 7.css and compiles all Sass modules in `src/` into a single, distribution-ready `theme.css`.
+A symlink also works for native Vesktop. Flatpak Vesktop can't follow a symlink into your project folder unless you grant it access (`flatpak override --user --filesystem=<project>:ro dev.vencord.Vesktop`).
 
-The built CSS files are not committed. A GitHub Actions workflow builds them on every push to `main` and publishes them as the latest release.
+This runs [build.js](build.js), which inlines 7.css and the Selawik font and compiles `src/theme.scss` into `theme.css` and `src/glass.scss` into `win7-aero-glass.css`.
+
+The built CSS files are not committed to `main`. A GitHub Actions workflow builds them on every push to `main`, publishes them as the latest release (tagged with the `@version` from `build.js`), and force-pushes them to the `dist` branch that the raw links point at.
 
 ## Project Structure
 
 ```
-├── build.js             # Build script (inlines 7.css and runs Dart Sass)
+├── build.js             # Build script (inlines 7.css + Selawik, runs Dart Sass)
 ├── package.json
+├── pixi.toml            # `pixi run build` (provides Bun)
+├── .github/workflows/release.yml # Build, publish release + dist branch
 ├── theme.css            # Build output (not in git, published via Releases)
 ├── win7-aero-glass.css  # Build output for the glass add-on (not in git)
 ├── fonts/selawik/       # Selawik WOFF2 files + OFL license (embedded by build.js)
