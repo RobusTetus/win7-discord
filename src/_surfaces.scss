@@ -16,6 +16,12 @@
   #{cls(tree)} {
     background: transparent;
   }
+
+  // keep the Home (Discord) button clear of the title bar above
+  // (anchored on the stable list-item id; the scroller's class varies)
+  #{cls(listItem)}:has([data-list-item-id="guildsnav___home"]) {
+    margin-top: 6px;
+  }
 }
 
 // ---------------------------------------------------------------------------
