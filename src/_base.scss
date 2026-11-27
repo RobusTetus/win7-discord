@@ -153,7 +153,9 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --w7a-menu-hover-border: #aecff7;
   --w7a-menu-sep: #e0e0e0;
   --w7a-menu-sep-hi: #ffffff;
-  --w7a-tip-bg: linear-gradient(180deg, #ffffff 0%, #e4e5f0 100%);
+  --w7a-tip-top: #ffffff;
+  --w7a-tip-bottom: #e4e5f0;
+  --w7a-tip-bg: linear-gradient(180deg, var(--w7a-tip-top) 0%, var(--w7a-tip-bottom) 100%);
   --w7a-tip-border: #767676;
   --w7a-tip-text: #4c4c4c;
   --w7a-dialog-bg: #ffffff;
@@ -348,7 +350,9 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --w7a-menu-hover-border: #4f8ec9;
   --w7a-menu-sep: #0f161d;
   --w7a-menu-sep-hi: #2d3c4b;
-  --w7a-tip-bg: linear-gradient(180deg, #2c3a48 0%, #1d2732 100%);
+  --w7a-tip-top: #2c3a48;
+  --w7a-tip-bottom: #1d2732;
+  --w7a-tip-bg: linear-gradient(180deg, var(--w7a-tip-top) 0%, var(--w7a-tip-bottom) 100%);
   --w7a-tip-border: #0b1117;
   --w7a-tip-text: #e4ebf2;
   --w7a-dialog-bg: #1d2731;

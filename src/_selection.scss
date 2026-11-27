@@ -14,7 +14,8 @@
 // ---------------------------------------------------------------------------
 // Tooltips — Windows 7 Aero Balloon / Infotip style
 // ---------------------------------------------------------------------------
-#app-mount #{cls(tooltip)} {
+// `:root`, not `#app-mount`: Discord portals tooltips outside #app-mount
+:root #{cls(tooltip)} {
   background: var(--w7a-tip-bg) !important;
   border: 1px solid var(--w7a-tip-border) !important;
   border-radius: 3px !important;
@@ -27,8 +28,51 @@
     color: var(--w7a-tip-text) !important;
   }
 
-  // Windows 7 infotips have no arrow
-  #{cls(tooltipPointer, tooltipPointerBg)} {
-    display: none;
+  // Discord sinks the SVG arrow 5px into its flat bubble; on the gradient that
+  // overlap shows. 0 puts it on our 1px border (absolute offsets start at the
+  // padding edge), so the arrow's fill opens the border and grows out of it.
+  // Side carets: a 16x10 SVG rotated 90deg about its centre, so its base sits
+  // at distance - 8 + 5 from the padding edge; 13px puts it on the border.
+  #{cls(caret)} {
+    --custom-caret-border-overlap: 0px;
+    --custom-caret-horizontal-distance: 13px;
   }
+}
+
+// Older tooltip: a 5px border triangle that Discord pulls 1.5px into the bubble
+// with a negative margin. Zero it so the triangle starts on our border.
+$old-pointer: "#{cls(tooltipPointer)}:not(#{cls(tooltipPointerBg)})";
+:root #{cls(tooltipTop)} > #{$old-pointer} { margin-top: 0; }
+:root #{cls(tooltipBottom, tooltipCenter)} > #{$old-pointer} { margin-bottom: 0; }
+:root #{cls(tooltipLeft)} > #{$old-pointer} { margin-inline-start: 0; }
+:root #{cls(tooltipRight)} > #{$old-pointer} { margin-inline-end: 0; }
+
+// Arrow: Discord paints it (old border-triangle pointer and the newer SVG
+// caret beside the bubble) from these tokens, so retarget them at the bubble's
+// edge colour and border. The arrow touches the bubble's bottom edge, or its
+// top edge when the tooltip opens below the target. `:not(#w7-never)` beats
+// the palette in case Discord puts a .theme-* class on the layer itself.
+:root :is(#{cls(tooltipLayer)}, #{cls(tooltip)}):not(#w7-never) {
+  --background-surface-high: var(--w7a-tip-bottom);
+  --tooltip-pointer-bg: var(--w7a-tip-bottom);
+  --border-subtle: var(--w7a-tip-border);
+}
+
+:root :is(
+  #{cls(tooltipLayer)}:has([data-position="bottom"]),
+  #{cls(tooltip)}[data-position="bottom"],
+  #{cls(tooltipBottom)}
+):not(#w7-never) {
+  --background-surface-high: var(--w7a-tip-top);
+  --tooltip-pointer-bg: var(--w7a-tip-top);
+}
+
+// Side arrows touch the bubble halfway down the gradient
+:root :is(
+  #{cls(tooltipLayer)}:has(:is([data-position="left"], [data-position="right"])),
+  #{cls(tooltip)}:is([data-position="left"], [data-position="right"]),
+  #{cls(tooltipLeft, tooltipRight)}
+):not(#w7-never) {
+  --background-surface-high: color-mix(in srgb, var(--w7a-tip-top), var(--w7a-tip-bottom));
+  --tooltip-pointer-bg: color-mix(in srgb, var(--w7a-tip-top), var(--w7a-tip-bottom));
 }
