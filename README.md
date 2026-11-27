@@ -11,7 +11,7 @@ A faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.co
 - **High-Contrast Typography:** No light-on-light text! All labels, timestamps, member statuses, and channel names use high-contrast Windows 7 colors with crisp contrast on light surfaces.
 - **Aero Glass Headers:** Realistic Aero top sheen, with the classic white title glow in Light mode.
 - **Windows 7 caption buttons:** glossy minimize/maximize and the wide red close button when using Discord's title bar in Vesktop.
-- **Windows Explorer Sidebars:** Channel navigation pane with classic hover/selection highlights. Categories are drawn as a classic Windows 7 TreeView, with `+`/`−` expander boxes and dotted connector lines to their channels.
+- **Windows Explorer Sidebars:** Channel navigation pane with classic hover/selection highlights. Categories are drawn as a classic Windows 7 TreeView, with `+`/`−` expander boxes and dotted connector lines to their channels. The settings navigation is an Explorer pane too, with sub-sections hanging off their page as a dotted TreeView.
 - **Toggle buttons:** the Friends page tabs and the DM sidebar's Friends / Nitro / Shop / Quests rows are push buttons that stay pressed while selected. DM conversations stay Explorer list items.
 - **Windows 7 infotips:** tooltips are square-cornered gradient boxes with a thin border and soft shadow; their pointer arrow is recoloured to match the edge it grows out of.
 - **Classic Win7 Controls:** Authentic beveled buttons and text boxes, Windows 7 scrollbars, Notepad-style code blocks, and desktop context menus.

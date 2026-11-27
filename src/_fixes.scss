@@ -46,6 +46,79 @@
         color: var(--text-feedback-critical);
       }
     }
+
+    // Sub-sections (Account → Info, Password, …) as a Windows 7 TreeView:
+    // Discord's sliding track/thumb is replaced by dotted connectors, drawn
+    // per row like the channel tree in _channels.scss. The spine hangs under
+    // the parent row's icon centre.
+    #{cls(subnav)} {
+      $spine: 18px;   // x of the vertical line (parent icon centre)
+      $indent: 30px;  // row text start
+      $mid: 50%;      // stub height within the row
+
+      // Discord lays this out as a grid with the track in its own column;
+      // with the track gone the rows would flow into both columns, so stack
+      // them instead.
+      position: relative;
+      display: flex !important;
+      flex-direction: column;
+      // no gap between rows: spacing lives inside each row (padding) so the
+      // per-row dotted spine runs on without breaks
+      gap: 0 !important;
+      margin-inline-start: 0 !important;
+      padding-inline-start: 0 !important;
+
+      > :is(#{cls(track)}, #{cls(thumbAnchor)}) {
+        display: none !important;
+      }
+
+      > [role="listitem"] {
+        position: relative;
+        padding-inline-start: $indent;
+        padding-block: 3px;
+
+        // vertical spine: full height, reaching up to the parent icon on the
+        // first row, ending at the stub on the last (└ instead of ├)
+        &::before {
+          content: "";
+          position: absolute;
+          left: $spine;
+          top: 0;
+          bottom: 0;
+          border-left: 1px dotted var(--w7a-tree-line);
+          pointer-events: none;
+        }
+
+        &:first-of-type::before {
+          top: -6px;
+        }
+
+        &:last-child::before {
+          bottom: auto;
+          height: $mid;
+        }
+
+        &:first-of-type:last-child::before {
+          height: calc(#{$mid} + 6px);
+        }
+
+        // the row itself: give the Explorer highlight room around the text
+        > #{cls(item)} {
+          padding: 3px 6px;
+        }
+
+        // horizontal stub into the row
+        &::after {
+          content: "";
+          position: absolute;
+          left: $spine + 1px;
+          top: $mid;
+          width: $indent - $spine - 3px;
+          border-top: 1px dotted var(--w7a-tree-line);
+          pointer-events: none;
+        }
+      }
+    }
   }
 
   // Right settings content
