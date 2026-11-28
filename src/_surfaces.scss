@@ -228,8 +228,16 @@ $app-layout: '#{cls(base)}:not([data-fullscreen="true"]):has(> #{cls(content)} >
 // (shown with Vesktop's "Discord titlebar"). The group hangs from the top
 // edge with rounded bottom corners; close is the wide red glossy button.
 // ---------------------------------------------------------------------------
+// The buttons live in the bar's `trailing_` group, which Discord centres
+// vertically: stretch it to the bar's full height (its icons stay centred)
+// so the caption buttons can hang flush from the top edge.
+#app-mount #{cls(bar)} > #{cls(trailing)}:has(> #{cls(winButtons)}) {
+  align-self: stretch;
+}
+
 #app-mount #{cls(winButtons)} {
   align-self: flex-start;
+  margin-top: 0;
   gap: 0;
   margin-inline-end: 6px;
 
