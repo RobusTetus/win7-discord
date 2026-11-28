@@ -30,6 +30,10 @@
 //   mana     : <button class="button_ primary_ | secondary_ | critical-primary_ …">
 $classic: '[class*="lookFilled_"], [class*="lookOutlined_"]';
 $mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, critical-secondary, active, expressive, overlay-primary, overlay-secondary)})';
+// One-off buttons Discord paints with its --control-* button tokens instead
+// of the Button component (reaction "+", profile/activity actions, store,
+// forum sort/tags, stream "Watch", account switcher, popout footers …)
+$custom-buttons: '#{cls(addReactButton, activityActionButton, activityActionButtonDanger, accountButtonInner, footerButtonPrimary, footerButtonSecondary, sortDropdown, tagsButton, watchButton, grayButton, greenButton, publishButton, wishlistButton, bannerButton, utilityButton)}, :is(button, [role="button"])#{cls(actionButton)}';
 
 @mixin push-button {
   @include aero-face(n);
@@ -77,8 +81,20 @@ $mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, crit
 // ---------------------------------------------------------------------------
 // Push buttons (primary actions included — no default-button glow)
 // ---------------------------------------------------------------------------
-#app-mount :is(#{$classic}, #{$mana}) {
+#app-mount :is(#{$classic}, #{$mana}, #{$custom-buttons}) {
   @include push-button;
+}
+
+// "Expressive" (Nitro) buttons paint a glowing fill / Rive animation in
+// wrappers around the button: keep only the push-button face
+#app-mount #{cls(expressiveWrapper)} :is(#{cls(expressiveFill, expressiveBackground, expressiveHoverContainer)}) {
+  background: transparent !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+#app-mount #{cls(expressiveWrapper)} #{cls(expressiveRive)} {
+  display: none !important;
 }
 
 // Destructive / positive actions → same button, coloured label
@@ -87,6 +103,10 @@ $mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, crit
   [class*="colorDanger_"],
   button#{cls(button)}#{cls(critical-primary, critical-secondary)}
 ):is(#{$classic}, button) {
+  color: var(--w7a-btn-danger-text) !important;
+}
+
+#app-mount #{cls(activityActionButtonDanger)} {
   color: var(--w7a-btn-danger-text) !important;
 }
 
@@ -125,6 +145,11 @@ $mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, crit
 #app-mount #{cls(privateChannels)} #{$dm-nav-button} {
   @include toggle-button(cls(interactiveSelected, selected));
   margin-bottom: 2px;
+}
+
+// Discord's filter tabs (pills with aria-selected) → toggle buttons
+#app-mount #{cls(filterTabs)} #{cls(filterTab)} {
+  @include toggle-button('[aria-selected="true"]');
 }
 
 // "Add Friend" is a tab-styled primary action → push button
