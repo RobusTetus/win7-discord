@@ -14,7 +14,7 @@ A faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.co
 - **Windows Explorer Sidebars:** Channel navigation pane with classic hover/selection highlights. Categories are drawn as a classic Windows 7 TreeView, with `+`/`−` expander boxes and dotted connector lines to their channels. The settings navigation is an Explorer pane too, with sub-sections hanging off their page as a dotted TreeView.
 - **Toggle buttons:** the Friends page tabs and the DM sidebar's Friends / Nitro / Shop / Quests rows are push buttons that stay pressed while selected. DM conversations stay Explorer list items.
 - **Windows 7 infotips:** tooltips are square-cornered gradient boxes with a thin border and soft shadow; their pointer arrow is recoloured to match the edge it grows out of.
-- **Classic Win7 Controls:** Authentic beveled buttons and text boxes, Windows 7 scrollbars, Notepad-style code blocks, and desktop context menus.
+- **Classic Win7 Controls:** Authentic beveled buttons and text boxes, Windows 7 scroll bars (arrow buttons, gripper thumb, hover/pressed states) on every Discord scroller, Notepad-style code blocks, and desktop context menus.
 - **Layer Isolation:** 7.css's bare element rules (`button`, `[role=button]`, `input`, `[role=tooltip]`, …) are reverted in a later cascade layer (`@layer win7-isolate`), so they never leak onto Discord's UI, while Discord's own sizing and layout rules stay untouched.
 
 ## Install

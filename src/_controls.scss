@@ -216,30 +216,127 @@ $mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, crit
 }
 
 // ---------------------------------------------------------------------------
-// Scrollbars — Windows 7 glossy thumb
+// Scrollbars — Windows 7 Aero scroll bar
+//
+// 17px bar: a track with a slightly darker leading edge, single arrow
+// buttons at both ends (just a glyph until hovered, then a push-button face)
+// and a push-button thumb with four grip grooves, which turns blue when hot
+// and pressed when dragged. Scrollbar pseudo-elements can't animate, so the
+// faces are static gradients built from the --w7a-btn-* stops.
+//
+// Discord's scroller classes (`thin_` 8px, `auto_` 16px pill with a 4px
+// transparent border) out-specify a bare ::-webkit-scrollbar rule, so the
+// same rules are repeated under `#app-mount` for those classes. `none_` and
+// other hidden scrollers keep their 0 width. `fade_` scrollers stay visible:
+// Windows 7 never hid its scroll bars.
+//
 // NOTE: don't set `scrollbar-color` / `scrollbar-width` globally — in
 // Chromium 121+ (Vesktop's Electron) any non-auto value on an element makes
-// it ignore all ::-webkit-scrollbar styling below. Discord scrollers that use
-// the standard properties are themed through the --scrollbar-* tokens instead.
+// it ignore all ::-webkit-scrollbar styling below. The few Discord scrollers
+// that use the standard properties are themed through the --scrollbar-*
+// tokens instead.
 // ---------------------------------------------------------------------------
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+$sb-scrollers: "#app-mount #{cls(thin, auto)}";
+
+@function sb($part) {
+  @return "::-webkit-scrollbar#{$part}, #{$sb-scrollers}::-webkit-scrollbar#{$part}";
 }
 
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
+// Thumb face for one state, running across the bar (`to right` on a
+// vertical bar, `to bottom` on a horizontal one)
+@function sb-face($dir, $s) {
+  @return linear-gradient($dir,
+    var(--w7a-btn-#{$s}1) 45%,
+    var(--w7a-btn-#{$s}3) 45%,
+    var(--w7a-btn-#{$s}4));
+}
+
+#{sb("")} {
+  width: 17px;
+  height: 17px;
+}
+
+#{sb("-track")},
+#{sb("-thumb")} {
+  background-clip: border-box;
+  visibility: visible;
+}
+
+#{sb("-track")} {
+  border: 0;
+  border-radius: 0;
+}
+
+#{sb("-track:vertical")} {
+  background: linear-gradient(to right, var(--w7a-sb-track-edge), var(--w7a-sb-track) 20%);
+}
+
+#{sb("-track:horizontal")} {
+  background: linear-gradient(to bottom, var(--w7a-sb-track-edge), var(--w7a-sb-track) 20%);
+}
+
+#{sb("-corner")} {
   background: var(--w7a-sb-track);
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--w7a-sb-thumb);
+#{sb("-thumb")} {
   border: 1px solid var(--w7a-sb-thumb-border);
-  border-radius: var(--w7a-radius);
+  border-radius: 3px;
   box-shadow: var(--w7a-btn-shadow);
+  min-height: 17px;
+  min-width: 17px;
+}
 
-  &:hover {
-    background: var(--w7a-sb-thumb-hover);
+@each $axis, $dir, $grip in (vertical, to right, v), (horizontal, to bottom, h) {
+  #{sb("-thumb:#{$axis}")} {
+    background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, n);
+  }
+
+  #{sb("-thumb:#{$axis}:hover")} {
+    background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, h);
     border-color: var(--w7a-sb-thumb-hover-border);
+  }
+
+  #{sb("-thumb:#{$axis}:active")} {
+    background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, p);
+    border-color: var(--w7a-sb-thumb-active-border);
+  }
+}
+
+// Arrow buttons: one at each end (hide the "double button" variants)
+#{sb("-button")} {
+  display: block;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+#{sb("-button:vertical")} { height: 17px; }
+#{sb("-button:horizontal")} { width: 17px; }
+
+#{sb("-button:start:increment")},
+#{sb("-button:end:decrement")} {
+  display: none;
+}
+
+@each $axis, $dir, $btn, $arrow in
+  (vertical, to right, decrement, up),
+  (vertical, to right, increment, down),
+  (horizontal, to bottom, decrement, left),
+  (horizontal, to bottom, increment, right)
+{
+  #{sb("-button:#{$axis}:#{$btn}")} {
+    background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat;
+  }
+
+  #{sb("-button:#{$axis}:#{$btn}:hover")} {
+    background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat, sb-face($dir, h);
+    border-color: var(--w7a-sb-thumb-hover-border);
+    box-shadow: var(--w7a-btn-shadow);
+  }
+
+  #{sb("-button:#{$axis}:#{$btn}:active")} {
+    background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat, sb-face($dir, p);
+    border-color: var(--w7a-sb-thumb-active-border);
+    box-shadow: none;
   }
 }

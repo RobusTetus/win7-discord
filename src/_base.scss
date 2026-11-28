@@ -186,11 +186,18 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --w7a-selection-text: #{$selection-color};
 
   // ---- Scrollbars ---------------------------------------------------------
-  --w7a-sb-track: #eef3f7;
-  --w7a-sb-thumb: linear-gradient(90deg, #f2f2f2 45%, #ebebeb 45%, #cfcfcf);
+  // Thumb / arrow-button faces reuse the --w7a-btn-{n,h,p}* stops
+  --w7a-sb-track: #f0f0f0;
+  --w7a-sb-track-edge: #e5e5e5;
   --w7a-sb-thumb-border: #8e8f8f;
-  --w7a-sb-thumb-hover: linear-gradient(90deg, #eaf6fd 45%, #bee6fd 45%, #a7d9f5);
   --w7a-sb-thumb-hover-border: #3c7fb1;
+  --w7a-sb-thumb-active-border: #6d91ab;
+  --w7a-sb-grip-v: #{sb-grip(v, "8b8b8b", "ffffff")};
+  --w7a-sb-grip-h: #{sb-grip(h, "8b8b8b", "ffffff")};
+  --w7a-sb-arrow-up: #{sb-arrow(up, "333333")};
+  --w7a-sb-arrow-down: #{sb-arrow(down, "333333")};
+  --w7a-sb-arrow-left: #{sb-arrow(left, "333333")};
+  --w7a-sb-arrow-right: #{sb-arrow(right, "333333")};
 
   // ---- Discord tokens -----------------------------------------------------
   --background-base-lowest: #ffffff;
@@ -253,7 +260,7 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --border-normal: #{$win7-border-normal};
   --border-strong: #{$win7-border-dark};
   --scrollbar-auto-thumb: #{$win7-border-glass};
-  --scrollbar-auto-track: #eef3f7;
+  --scrollbar-auto-track: #f0f0f0;
   --scrollbar-thin-thumb: #{$win7-border-glass};
   --scrollbar-thin-track: transparent;
 }
@@ -383,11 +390,17 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --w7a-selection-text: #ffffff;
 
   // ---- Scrollbars ---------------------------------------------------------
-  --w7a-sb-track: #141c25;
-  --w7a-sb-thumb: linear-gradient(90deg, #4b5663 45%, #3b4550 45%, #2c343e);
+  --w7a-sb-track: #18212b;
+  --w7a-sb-track-edge: #0e141a;
   --w7a-sb-thumb-border: #0e1318;
-  --w7a-sb-thumb-hover: linear-gradient(90deg, #41759d 45%, #2d5e86 45%, #244f72);
   --w7a-sb-thumb-hover-border: #5aa0d8;
+  --w7a-sb-thumb-active-border: #3d7bb0;
+  --w7a-sb-grip-v: #{sb-grip(v, "1a222b", "6b7785")};
+  --w7a-sb-grip-h: #{sb-grip(h, "1a222b", "6b7785")};
+  --w7a-sb-arrow-up: #{sb-arrow(up, "c9d4df")};
+  --w7a-sb-arrow-down: #{sb-arrow(down, "c9d4df")};
+  --w7a-sb-arrow-left: #{sb-arrow(left, "c9d4df")};
+  --w7a-sb-arrow-right: #{sb-arrow(right, "c9d4df")};
 
   // ---- Discord tokens: blue-slate glass instead of neutral grey ----------
   --background-base-lowest: #121a23;
@@ -424,7 +437,7 @@ body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
   --border-normal: #3a4a5a;
   --border-strong: #4a5d70;
   --scrollbar-auto-thumb: #3b4550;
-  --scrollbar-auto-track: #141c25;
+  --scrollbar-auto-track: #18212b;
   --scrollbar-thin-thumb: #3b4550;
   --scrollbar-thin-track: transparent;
 }
