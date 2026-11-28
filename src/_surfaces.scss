@@ -7,6 +7,40 @@
 // ---------------------------------------------------------------------------
 // Server list (Guilds) — Aero frosted glass rail
 // ---------------------------------------------------------------------------
+// The rail is Discord's icon column plus room for the 17px Win7 scroll bar
+// and a gap, so the bar sits clear of the icons. Only the rail is widened:
+// the variable is widened globally (Discord's sidebar calc()s use it) and
+// set back to the plain icon column inside the rail, so rows, folders and
+// the icons' left padding keep Discord's own geometry.
+$guild-column: calc(var(--guildbar-avatar-size) + var(--custom-guild-list-padding) * 2);
+$guild-scrollbar-room: 15px;
+
+:is(:root, .refresh-fast-follow-avatars):not(#w7-never) {
+  --custom-guild-list-width: calc(#{$guild-column} + #{$guild-scrollbar-room});
+}
+
+#app-mount #{cls(guilds)} > * {
+  --custom-guild-list-width: #{$guild-column};
+}
+
+// The rail's scroll bar runs the rail's full height and is always shown
+// (Windows 7 list boxes kept the track and arrows even with nothing to
+// scroll), so it doesn't pop in, out or shrink as folders expand and
+// collapse. Discord sizes the scroller to its content (`flex: 0 1 auto`) and
+// sets its overflow inline, hence !important.
+#app-mount #{cls(guilds)} :is(#{cls(thin, auto)}) {
+  flex: 1 1 auto !important;
+  overflow-x: hidden !important;
+  overflow-y: scroll !important;
+}
+
+// Discord fades the rail's bottom 16px out with a mask, which would also
+// fade the scroll bar's bottom arrow
+#app-mount #{cls(guilds)} {
+  -webkit-mask: none;
+  mask: none;
+}
+
 #app-mount #{cls(guilds)} {
   background: var(--w7a-guilds-bg);
   border-right: 1px solid var(--w7a-pane-border);
