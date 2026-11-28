@@ -126,8 +126,45 @@ $guild-scrollbar-room: 15px;
 
 // ---------------------------------------------------------------------------
 // User & Voice status panels — Windows 7 taskbar-style status bar
-// (no margin: in the visual refresh this panel is absolutely positioned)
+//
+// Discord floats this panel (position: absolute) over the bottom of the
+// server rail and channel list, which then scroll and draw their scroll bars
+// underneath it. Instead it gets its own row in the app grid, below both
+// lists and beside the page, like a docked status bar.
 // ---------------------------------------------------------------------------
+$app-layout: '#{cls(base)}:not([data-fullscreen="true"]):has(> #{cls(content)} > #{cls(sidebar)} #{cls(panels)})';
+
+#app-mount #{$app-layout} {
+  grid-template-areas:
+    "titleBar titleBar titleBar"
+    "guildsList notice notice"
+    "guildsList channelsList page"
+    "panels panels page";
+  grid-template-rows:
+    [top] var(--custom-app-top-bar-height)
+    [titleBarEnd] min-content
+    [noticeEnd] 1fr
+    [panelsStart] min-content
+    [end];
+
+  // Every list above the panel reserves room for it with
+  // `calc(var(--custom-app-panels-height) + var(--space-xs) - 16px)` of
+  // bottom margin / padding. Setting the variable to cancel that out makes
+  // them end exactly at the panel row. (Discord sets it inline, so !important.)
+  #{cls(sidebar)} > :not(#{cls(panels)}) {
+    --custom-app-panels-height: calc(16px - var(--space-xs)) !important;
+  }
+
+  #{cls(sidebar)} #{cls(panels)} {
+    position: relative;
+    inset: auto;
+    grid-column: start / channelsEnd;
+    grid-row: panelsStart / end;
+    width: auto;
+    margin: var(--custom-panels-spacing);
+  }
+}
+
 #app-mount #{cls(panels)} {
   background: var(--w7a-panel-bg);
   border: 1px solid var(--w7a-pane-border);
