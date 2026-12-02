@@ -10,8 +10,8 @@ pixi run build        # or: bun install && bun run build
 ```
 
 `build.js` does three things:
-1. Wraps `node_modules/7.css/dist/7.css` into `src/_win7-layer.scss` (`@layer win7`), and embeds `fonts/selawik/*.woff2` into `src/_fonts.scss`. Both files are **generated and gitignored**, so never edit them.
-2. Compiles `src/theme.scss` into `theme.css` (about 220 KB, mostly inlined 7.css and the Selawik font as base64).
+1. Embeds `fonts/selawik/*.woff2` into `src/_fonts.scss`. That file is **generated and gitignored**, so never edit it.
+2. Compiles `src/theme.scss` into `theme.css` (about 160 KB, over a third of it the Selawik font as base64).
 3. Compiles `src/glass.scss` into `win7-aero-glass.css` (optional add-on).
 
 Vencord metadata headers (`@name`, `@version`) live in `build.js` as `VENCORD_HEADER` / `GLASS_HEADER`. Bump both versions together.
@@ -31,9 +31,8 @@ There's no automated test. Verifying means checking it in Vesktop in Light, Dark
 
 ## Architecture
 
-Cascade order (lowest to highest): `@layer win7` (7.css), then `@layer win7-isolate`, then unlayered (Discord's CSS and this theme).
+The theme is plain unlayered CSS on top of Discord's. 7.css is only a visual reference (its push-button values are copied into `_base.scss`); it isn't bundled, because its bare element rules (`button`, `a`, `input`, …) matched most of Discord's DOM and had to be reverted again, which made every style recalculation slower. Keep selectors cheap: avoid universal rules with complex `:not()` / descendant arguments and unanchored `:has()` on frequently matched classes.
 
-- `_win7-isolate.scss` reverts 7.css's **bare element** rules (`button`, `[role=button]`, `input`, `[role=tooltip]`, `a`, …) so they don't leak onto Discord's DOM. Its `--w7-*` variables and class components (`.window`, `.title-bar`) stay usable. If a 7.css element style leaks somewhere, add the selector **here**. Don't patch it with unlayered `min-width: 0` / `height: auto` overrides, because those also override Discord and break layout.
 - `_base.scss` defines every colour as `--w7a-*` custom properties, with one block for light and one for dark (`.theme-dark/-darker/-midnight`). Component partials paint **only** with `--w7a-*` variables, so one set of rules covers both modes. New colours go into both palettes.
   - Palette selectors use `:not(#w7-never)` to get one ID of specificity, which beats Discord's `.theme-*` token declarations without `!important`.
   - The light selector is `:root:not(.theme-dark…)` so light tokens never leak into dark mode.

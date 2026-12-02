@@ -4,7 +4,6 @@ node_modules
 # output (built themes are published via GitHub Releases and the dist branch)
 theme.css
 win7-aero-glass.css
-src/_win7-layer.scss
 src/_fonts.scss
 out
 dist

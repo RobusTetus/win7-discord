@@ -2,8 +2,7 @@
 // Settings pages, Quick Switcher & Autocomplete
 //
 // General text contrast is handled by the --text-* / --header-* tokens in
-// _base.scss. 7.css leak isolation lives in _win7-isolate.scss (as a cascade
-// layer, so it never overrides Discord's own sizing/layout rules).
+// _base.scss.
 // ============================================================================
 @use "variables" as *;
 

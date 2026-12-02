@@ -1,13 +1,13 @@
 # Windows 7 Aero for Discord
 
-A faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.com/Vencord/Vesktop) and Discord with Vencord. It uses [7.css](https://github.com/khang-nd/7.css) inlined into a CSS cascade layer (`@layer win7`) as its visual foundation, paired with authentic Aero Glass title bars, Windows Explorer sidebars, high-contrast typography, and classic beveled buttons.
+A faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.com/Vencord/Vesktop) and Discord with Vencord. Its look follows [7.css](https://github.com/khang-nd/7.css) and real Windows 7: authentic Aero Glass title bars, Windows Explorer sidebars, high-contrast typography, and classic beveled buttons.
 
 ## Features
 
 - **Light & Dark:** follows Discord's appearance setting. *Light* is a faithful Windows 7 Aero look; *Dark*, *Darker* and *Midnight* get a matching dark Aero glass variant. Nitro client themes are neutralised so they don't paint over the Aero surfaces.
 - **Authentic Windows 7 push buttons:** the exact 7.css glossy gradient, always drawn in the unfocused state (no default-button glow or focus rectangle), with Windows 7's state animation: a quick fade to blue on hover, a slow fade back out, and an instant press. Windows-style disabled buttons. Like Windows 7, there are no coloured buttons: destructive actions use red text.
 - **Segoe UI everywhere:** all text uses Segoe UI, the Windows 7 font. Where Segoe UI isn't installed (Linux, macOS), the theme falls back to an embedded copy of [Selawik](https://github.com/microsoft/Selawik), Microsoft's open-source Segoe UI substitute. Code blocks stay monospace.
-- **100% Self-Contained:** `7.css` is inlined directly into `theme.css` with all icons and assets embedded as base64 data URIs. No external CDN requests needed.
+- **100% Self-Contained:** all icons, glyphs and the fallback font are embedded in `theme.css` as data URIs. No external CDN requests needed.
 - **High-Contrast Typography:** No light-on-light text! All labels, timestamps, member statuses, and channel names use high-contrast Windows 7 colors with crisp contrast on light surfaces.
 - **Aero Glass Headers:** Realistic Aero top sheen, with the classic white title glow in Light mode.
 - **Windows 7 caption buttons:** glossy minimize/maximize and the wide red close button when using Discord's title bar in Vesktop.
@@ -15,7 +15,6 @@ A faithful Windows 7 Aero-inspired Vencord theme for [Vesktop](https://github.co
 - **Toggle buttons:** the Friends page tabs and the DM sidebar's Friends / Nitro / Shop / Quests rows are push buttons that stay pressed while selected. DM conversations stay Explorer list items.
 - **Windows 7 infotips:** tooltips are square-cornered gradient boxes with a thin border and soft shadow; their pointer arrow is recoloured to match the edge it grows out of.
 - **Classic Win7 Controls:** Authentic beveled buttons and text boxes, Windows 7 scroll bars (arrow buttons, gripper thumb, hover/pressed states) on every Discord scroller, Notepad-style code blocks, and desktop context menus.
-- **Layer Isolation:** 7.css's bare element rules (`button`, `[role=button]`, `input`, `[role=tooltip]`, …) are reverted in a later cascade layer (`@layer win7-isolate`), so they never leak onto Discord's UI, while Discord's own sizing and layout rules stay untouched.
 
 ## Install
 
@@ -107,14 +106,14 @@ cp theme.css win7-aero-glass.css ~/.config/vesktop/themes/
 
 A symlink also works for native Vesktop. Flatpak Vesktop can't follow a symlink into your project folder unless you grant it access (`flatpak override --user --filesystem=<project>:ro dev.vencord.Vesktop`).
 
-This runs [build.js](build.js), which inlines 7.css and the Selawik font and compiles `src/theme.scss` into `theme.css` and `src/glass.scss` into `win7-aero-glass.css`.
+This runs [build.js](build.js), which embeds the Selawik font and compiles `src/theme.scss` into `theme.css` and `src/glass.scss` into `win7-aero-glass.css`.
 
 The built CSS files are not committed to `main`. A GitHub Actions workflow builds them on every push to `main`, publishes them as the latest release (tagged with the `@version` from `build.js`), and force-pushes them to the `dist` branch that the raw links point at.
 
 ## Project Structure
 
 ```
-├── build.js             # Build script (inlines 7.css + Selawik, runs Dart Sass)
+├── build.js             # Build script (embeds Selawik, runs Dart Sass)
 ├── package.json
 ├── pixi.toml            # `pixi run build` (provides Bun)
 ├── .github/workflows/release.yml # Build, publish release + dist branch
@@ -133,9 +132,7 @@ The built CSS files are not committed to `main`. A GitHub Actions workflow build
     ├── _modals.scss     # Windows 7 dialog windows & desktop context menus
     ├── _selection.scss  # Aero blue text selection and tooltips
     ├── _fixes.scss      # Settings pages, quick switcher, autocomplete
-    ├── _win7-isolate.scss # Cascade layer that stops 7.css element rules leaking onto Discord
-    ├── _fonts.scss      # GENERATED by build.js (embedded Selawik @font-face)
-    └── _win7-layer.scss # GENERATED by build.js (7.css wrapped in @layer win7)
+    └── _fonts.scss      # GENERATED by build.js (embedded Selawik @font-face)
 ```
 
 ## Writing selectors

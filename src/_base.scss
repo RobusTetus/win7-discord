@@ -26,7 +26,6 @@ $dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never)";
   --font-display: #{$font-primary};
   --font-headline: #{$font-primary};
   --font-code: #{$font-mono};
-  --w7-font: 9pt #{$font-primary}; // 7.css components
 
   // Neutralise Nitro client themes: they paint every surface through these
   // gradients and colour-mix a tint into every token. `initial` makes
