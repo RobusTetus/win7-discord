@@ -18,7 +18,7 @@ const VENCORD_HEADER = `/**
  * @name Windows 7 Aero
  * @author win7-discord
  * @description A light, glassy Windows 7-inspired theme for Discord / Vesktop (Vencord).
- * @version 1.3.0
+ * @version 1.4.0
  */
 `;
 
@@ -71,7 +71,7 @@ const GLASS_HEADER = `/**
  * @name Windows 7 Aero — Glass add-on
  * @author win7-discord
  * @description Translucent Aero glass frame. Enable together with "Windows 7 Aero" and Vencord's "Enable window transparency".
- * @version 1.3.0
+ * @version 1.4.0
  */
 `;
 
