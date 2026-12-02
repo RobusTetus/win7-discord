@@ -59,10 +59,18 @@ $dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never)";
 }
 
 // Discord hard-codes "gg sans" in many components instead of using the
-// tokens above, so force the Segoe UI stack on all text. Code keeps its
-// monospace font. !important beats Discord's own font declarations.
-body :not(code, code *, pre, pre *, kbd, samp, #{cls(markup)} [class*="hljs"]) {
+// tokens above, so force the Segoe UI stack on all text, then give code back
+// its monospace font. !important beats Discord's own font declarations; the
+// code rule has equal specificity and comes later, so it wins.
+// Two simple rules on purpose: one universal rule with `code *` / `pre *`
+// inside :not() made every element walk its ancestors on every recalc.
+body * {
   font-family: var(--font-primary) !important;
+}
+
+body :is(code, pre, kbd, samp),
+body :is(code, pre) * {
+  font-family: var(--font-code) !important;
 }
 
 // ===========================================================================
