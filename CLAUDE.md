@@ -11,7 +11,7 @@ pixi run build        # or: bun install && bun run build
 
 `build.js` does three things:
 1. Embeds `fonts/selawik/*.woff2` into `src/_fonts.scss`. That file is **generated and gitignored**, so never edit it.
-2. Compiles `src/theme.scss` into `theme.css` (about 160 KB, over a third of it the Selawik font as base64).
+2. Compiles `src/theme.scss` into `theme.css` (about 110 KB, over half of it the Selawik font as base64).
 3. Compiles `src/glass.scss` into `win7-aero-glass.css` (optional add-on).
 
 Vencord metadata headers (`@name`, `@version`) live in `build.js` as `VENCORD_HEADER` / `GLASS_HEADER`. Bump both versions together.
@@ -31,30 +31,40 @@ There's no automated test. Verifying means checking it in Vesktop in Light, Dark
 
 ## Architecture
 
-The theme is plain unlayered CSS on top of Discord's. 7.css is only a visual reference (its push-button values are copied into `_base.scss`); it isn't bundled, because its bare element rules (`button`, `a`, `input`, …) matched most of Discord's DOM and had to be reverted again, which made every style recalculation slower. Keep selectors cheap: avoid universal rules with complex `:not()` / descendant arguments and unanchored `:has()` on frequently matched classes.
+Variables first: `_tokens.scss` sets Discord's own colour variables, which recolours most of the app. The other partials only add what a variable can't express (gradients, tree lines, push-button faces). Before styling a component, check whether Discord paints it from a variable.
 
-- `_base.scss` defines every colour as `--w7a-*` custom properties, with one block for light and one for dark (`.theme-dark/-darker/-midnight`). Component partials paint **only** with `--w7a-*` variables, so one set of rules covers both modes. New colours go into both palettes.
-  - Palette selectors use `:not(#w7-never)` to get one ID of specificity, which beats Discord's `.theme-*` token declarations without `!important`.
-  - The light selector is `:root:not(.theme-dark…)` so light tokens never leak into dark mode.
+- `_tokens.scss` holds the light and dark palettes as `--w7a-*`, plus Discord's variables. Component partials paint **only** with `--w7a-*`, so one set of rules covers both modes. New colours go into both palettes.
+  - Palette selectors use `:not(#w7-never)` to get one ID of specificity, which beats Discord's `.theme-*` declarations without `!important`.
+  - The light selector is `:root:not(.theme-dark…)` so light colours never leak into dark mode.
   - Nitro client themes are neutralised by setting `--background-gradient-*: initial` in the shared block.
-- `glass.scss` is a separate theme file. It uses **two** IDs (`:not(#w7-never):not(#w7-glass)`) so it overrides `_base.scss` whatever order Vencord loads the files in. It overrides `--w7a-*` with translucent values through the `client()` / `pane()` helpers (`color-mix` with `--w7a-client-alpha` / `--w7a-pane-alpha`). User-tunable variables are `--w7a-glass-tint`, `--w7a-pane-alpha` and `--w7a-client-alpha`. These are documented in the README, so keep them stable.
-- Partials: `_variables` (Sass tokens, `cls()`), `_surfaces` (title bar, sidebars, panels), `_controls` (`push-button` / `default-button` mixins, inputs, scrollbars), `_channels` (`explorer-hover` / `explorer-selected` mixins), `_messages`, `_modals` (dialogs, context menus), `_selection`, `_fixes` (settings, quick switcher, autocomplete).
+  - Fonts are set through `--font-*` and `--primitive-typography-family-*`. Don't bring back a `body *` font rule.
+  - `--w7a-window-solid` / `--w7a-glass-solid` stay opaque under the glass add-on (dialogs).
+- `glass.scss` is a separate theme file. It uses **two** IDs (`:not(#w7-never):not(#w7-glass)`) so it overrides `_tokens.scss` whatever order Vencord loads the files in. It overrides `--w7a-*` with translucent values through the `client()` / `pane()` helpers. User-tunable variables are `--w7a-glass-tint`, `--w7a-pane-alpha`, `--w7a-client-alpha`, `--w7a-btn-fade-in` and `--w7a-btn-fade-out`. These are documented in the README, so keep them stable.
+- Partials: `_variables` (fonts, `cls()`, scroll bar glyphs), `_chrome` (title bar, rail, panes, user panel), `_lists` (Explorer rows, TreeView), `_controls` (buttons, text boxes, scroll bars), `_content` (messages, menus, dialogs, tooltips, settings).
+- Keep Discord's layout. The user panel floats where Discord puts it; the lists are only shortened to end above it.
+
+## Performance rules
+
+- **Never use `:has()`.** Measured in Chromium on a mock page: any single `:has()` rule added about 65 ms to every DOM change, including each typed character.
+- Start selectors for buttons with the `button` tag, so other elements skip the rule.
+- Don't match pseudo-elements on every element (`#app-mount ::selection` cost 15 ms per restyle; `:root::selection` inherits).
+- Animate only `opacity`.
 
 ## Selector rules
 
-- Discord classes are hashed (`panels_c48ade`, `name__2ea32`) and the hashes change between builds. Use `#{cls(name)}` from `_variables.scss`, never `[class*="name"]`. `cls()` matches the exact name prefix, so `cls(menu)` doesn't match `menuItem_`.
+- Discord classes are hashed (`panels_c48ade`, `panels_pog62O`) and the hashes change between builds. Use `#{cls(name)}` from `_variables.scss`, never `[class*="name"]`. `cls()` matches the exact name prefix, so `cls(menu)` doesn't match `menuItem_`.
 - Use stable attributes where they exist: `li[id^="chat-messages-"]`, `a[data-list-item-id^="channels___"]`, `[role="menu"]`, `[role="dialog"]`, `aria-*`.
 - Prefix with `#app-mount` when you need specificity, rather than `!important`.
 
 ## Design rules
 
 - Stay faithful to Windows 7: no coloured buttons, and destructive actions use red **text**.
-- Things that act as toggles (Friends page tabs, DM sidebar nav rows such as Friends, Nitro, Shop and Quests) use `toggle-button($selected)` in `_controls.scss`: a push button that stays pressed while selected. DM *conversation* rows stay Explorer list items. `$dm-nav-button` in `_variables.scss` tells the two apart.
-- Channel categories are a classic Win7 TreeView (`_channels.scss`): a `+`/`−` box drawn on `[aria-expanded]::before` (Discord's chevron hidden) and dotted connectors on each channel `<li>` after a category. Discord's list is flat (categories and channels are sibling `<li>`s), so the connectors are per-row pseudo-elements. Geometry lives in the `$tree-*` Sass variables and colours in `--w7a-tree-*`.
+- Things that act as toggles (Friends page tabs, DM sidebar nav rows such as Friends, Nitro and Shop) are push buttons that stay pressed while selected (`$tab` / `$nav` in `_controls.scss`). DM *conversation* rows stay Explorer list items.
+- Channel categories are a Win7 TreeView (`_lists.scss`): a `+`/`−` box on the category and one dotted elbow per channel, drawn from its middle **up** to the row above, so the last channel ends in `└` without any rule knowing it is last. The list is flat and virtualised, so rows must not depend on their neighbours. Known limit: if the last channel of a category is a voice channel with people in it, the line runs down past them.
 - Push buttons are always drawn **unfocused**: no cyan default-button glow and no focus rectangle, even on primary actions.
-- Button state animation: CSS can't interpolate gradients, so the face is built from `@property`-registered colours (`--w7b-c1..c4`, `--w7b-split`, registered in `_controls.scss`) that get animated. Per-state stops are `--w7a-btn-{n,h,p}{1..4}` in both palettes of `_base.scss`. Use the `aero-face(n|h|p)` mixin, `$aero-face-bg` and `fade($fade-in|$fade-out)` from `_variables.scss`. A transition takes the timing of the state being *entered*: hover fades in (`--w7a-btn-fade-in`, 0.2s), normal fades out slowly (`--w7a-btn-fade-out`, 1s), and pressed is instant (`transition: none`). The static `--w7a-btn-bg/-hover-bg/-active-bg` stay for non-animated elements, so keep them in sync with the stops.
+- Button fades: the hover face is a `::before` layer whose `opacity` fades in (`--w7a-btn-fade-in`, 0.2s) and slowly out (`--w7a-btn-fade-out`, 1s). Pressed is instant. Face colours are the per-state stops `--w7a-btn-{n,h,p}N` in both palettes.
 - High contrast is mandatory, so never put light text on a light surface. Muted text should be at least `#555` on white.
-- Fonts: the stack is Segoe UI, then Selawik, Open Sans, Noto Sans (`$font-primary`), with Consolas for code. Segoe UI is licensed, so never embed it. Selawik (Microsoft's OFL Segoe UI substitute) is embedded: `build.js` turns `fonts/selawik/*.woff2` into the generated, gitignored `src/_fonts.scss` (regular 100–500, semibold 600, bold 700–900). Because Discord hard-codes `gg sans`, `_base.scss` forces `var(--font-primary)` on every element except code.
+- Fonts: the stack is Segoe UI, then Selawik, Open Sans, Noto Sans (`$font-primary`), with Consolas for code. Segoe UI is licensed, so never embed it. Selawik (Microsoft's OFL Segoe UI substitute) is embedded: `build.js` turns `fonts/selawik/*.woff2` into the generated, gitignored `src/_fonts.scss` (regular 100–500, semibold 600, bold 700–900).
 - Keep the theme self-contained, with no external URLs. Assets go in as data URIs.
 
 ## Working notes
