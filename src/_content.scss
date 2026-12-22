@@ -1,0 +1,171 @@
+// ============================================================================
+// Content — messages, menus, dialogs, tooltips, settings pages
+// Most colours come from Discord's variables, set in _tokens.scss.
+// ============================================================================
+@use "variables" as *;
+
+// On the root only: it inherits, and matching it on every element is slow
+:root::selection {
+  background: var(--w7a-selection-bg);
+  color: var(--w7a-selection-text);
+}
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+// Inset shadow instead of a border, so the content doesn't shift
+#app-mount #{cls(mentioned)} {
+  background: var(--w7a-mention-bg);
+  box-shadow: inset 3px 0 0 var(--w7a-mention-bar);
+
+  &::before {
+    display: none; // Discord's own bar
+  }
+}
+
+#app-mount #{cls(markup)} {
+  :is(h1, h2, h3) {
+    color: var(--w7a-heading);
+  }
+
+  // Notepad-style code blocks
+  pre > code,
+  pre code {
+    background: var(--w7a-code-bg);
+    border: 1px solid var(--w7a-code-border);
+    border-radius: 2px;
+    color: var(--w7a-code-text);
+  }
+
+  code:is(.inline) {
+    color: var(--w7a-inline-code-text);
+  }
+
+  blockquote {
+    background: var(--w7a-quote-bg);
+    padding: 3px 8px;
+  }
+}
+
+#app-mount #{cls(blockquoteDivider)} {
+  background: var(--w7a-quote-bar);
+}
+
+#app-mount #{cls(embedTitle)} {
+  color: var(--w7a-group);
+}
+
+// Reactions — small push buttons, the user's own drawn selected
+#app-mount #{cls(reaction)} {
+  background: var(--w7a-btn-bg);
+  border: 1px solid var(--w7a-btn-border);
+  border-radius: var(--w7a-radius);
+  box-shadow: var(--w7a-btn-shadow);
+
+  &:hover {
+    background: var(--w7a-btn-hover-bg);
+    border-color: var(--w7a-btn-hover-border);
+  }
+
+  &#{cls(reactionMe)} {
+    background: var(--w7a-item-sel-bg);
+    border-color: var(--w7a-item-sel-border);
+  }
+
+  #{cls(reactionCount)}#{cls(reactionCount)} {
+    color: var(--w7a-text);
+  }
+}
+
+// Date dividers
+#app-mount #{cls(hasContent)} > #{cls(content)} {
+  background: var(--w7a-pill-bg);
+  border: 1px solid var(--w7a-group-rule);
+  border-radius: var(--w7a-radius);
+  color: var(--w7a-group);
+  padding: 2px 10px;
+}
+
+// ---------------------------------------------------------------------------
+// Context menus
+// ---------------------------------------------------------------------------
+#app-mount #{cls(menu)}[role="menu"] {
+  background: var(--w7a-menu-bg);
+  border: 1px solid var(--w7a-menu-border);
+  border-radius: 2px;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.22);
+
+  [role^="menuitem"]:is(:hover, #{cls(focused)}) {
+    background: var(--w7a-item-hover-bg);
+    box-shadow: inset 0 0 0 1px var(--w7a-item-hover-border);
+    border-radius: var(--w7a-radius);
+  }
+
+  // Highlighted rows keep their dark text; Discord turns some of it white
+  [role^="menuitem"] :is(#{cls(label, subtext)}, svg) {
+    color: inherit;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dialogs — [role=dialog] > .root_ > (header, content, footer)
+// ---------------------------------------------------------------------------
+#app-mount [role="dialog"] > #{cls(root)} {
+  background: var(--w7a-window-solid);
+  border: 1px solid var(--w7a-btn-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+
+  > #{cls(header)} {
+    background: var(--w7a-glass-solid);
+    border-bottom: 1px solid var(--w7a-glass-border);
+    border-radius: 5px 5px 0 0;
+    text-shadow: var(--w7a-glass-glow);
+  }
+
+  > #{cls(footer)} {
+    background: var(--w7a-dialog-footer-bg);
+    border-top: 1px solid var(--w7a-dialog-footer-border);
+    border-radius: 0 0 5px 5px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Quick switcher and autocomplete
+// ---------------------------------------------------------------------------
+#app-mount :is(#{cls(quickswitcher, autocomplete)}) {
+  background: var(--w7a-menu-bg);
+  border: 1px solid var(--w7a-menu-border);
+  border-radius: var(--w7a-radius);
+
+  [aria-selected="true"] {
+    background: var(--w7a-item-sel-bg);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tooltips (`:root`: Discord may put them outside #app-mount). The arrow is
+// painted from the two variables, in the middle of the bubble's gradient so
+// one colour suits every side.
+// ---------------------------------------------------------------------------
+:root :is(#{cls(tooltipLayer, tooltip)}):not(#w7-never) {
+  --background-surface-high: var(--w7a-tip-mid);
+  --border-subtle: var(--w7a-tip-border);
+}
+
+:root #{cls(tooltip)}:not(#w7-never) {
+  background: var(--w7a-tip-bg);
+  border-radius: var(--w7a-radius);
+  color: var(--w7a-tip-text);
+}
+
+// ---------------------------------------------------------------------------
+// Settings pages
+// ---------------------------------------------------------------------------
+#app-mount #{cls(containerSidenav)} {
+  background: var(--w7a-window-bg);
+
+  h2 {
+    color: var(--w7a-group);
+  }
+}

@@ -1,7 +1,7 @@
 // ============================================================================
 // Windows 7 Aero — Glass add-on (win7-aero-glass.css)
 //
-// Enable this IN ADDITION to win7-aero.css, and only together with
+// Enable this IN ADDITION to theme.css, and only together with
 // Vencord Settings → "Enable window transparency" (restart Vesktop after).
 // It makes the window frame (title bar, server rail, app background) real
 // translucent Aero glass, while the client panes (channels, chat, members)
@@ -58,11 +58,9 @@ $dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never):not(#w7
   --w7a-glass-border: rgba(40, 70, 100, 0.45);
   --w7a-guilds-bg: transparent;
   --w7a-pane-border: rgba(40, 70, 100, 0.4);
-  --w7a-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.4) 100%);
 
   --w7a-sidebar-bg: #{pane(#f0f4f8)};
   --w7a-window-bg: #{client(#ffffff)};
-  --w7a-chat-bg: #{client(#ffffff)};
   --w7a-members-bg: #{pane(#f6f9fc)};
 }
 
@@ -86,11 +84,9 @@ $dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never):not(#w7
   --w7a-glass-border: rgba(0, 0, 0, 0.55);
   --w7a-guilds-bg: transparent;
   --w7a-pane-border: rgba(0, 0, 0, 0.5);
-  --w7a-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(20, 30, 42, 0.6);
 
   --w7a-sidebar-bg: #{pane(#17212b)};
   --w7a-window-bg: #{client(#18212b)};
-  --w7a-chat-bg: #{client(#18212b)};
   --w7a-members-bg: #{pane(#16202a)};
 }
 
@@ -106,26 +102,12 @@ body {
   background: transparent !important;
 }
 
-// Everything between #app-mount and the panes must stay transparent so the
-// frame tint (painted once by #app-mount) isn't stacked several times.
-#app-mount :is(
-  #{cls(appMount)},
-  #{cls(app)},
-  #{cls(layers)},
-  #{cls(baseLayer)},
-  #{cls(container)}:has(> #{cls(base)}),
-  #{cls(base)}:has(> #{cls(content)}),
-  #{cls(content)}:has(> #{cls(sidebar)})
-) {
-  background: transparent !important;
+// Discord's layers and page frame paint these colours over the glass; the
+// panes themselves are painted by the main theme.
+#app-mount :is(#{cls(appMount, app, layers, baseLayer, chat)}) {
+  background: transparent;
 }
 
-// Guild rail and title bar sit directly on the glass
-#app-mount #{cls(guilds)} #{cls(tree)} {
-  background: transparent !important;
-}
-
-// Title text on glass gets the classic Windows 7 glow halo for legibility
-#app-mount #{cls(base)} > #{cls(bar)} {
-  text-shadow: var(--w7a-glass-glow);
+#app-mount #{cls(baseLayer)} > #{cls(container)} {
+  background: transparent;
 }

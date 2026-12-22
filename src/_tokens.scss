@@ -1,0 +1,363 @@
+// ============================================================================
+// Tokens — the light (Windows 7 Aero) and dark (dark Aero glass) palettes
+//
+//   --w7a-*  the theme's own colours; the other partials paint only with these
+//   the rest are Discord's variables, which recolour most of the app by
+//   themselves
+//
+// `:not(#w7-never)` adds one ID of specificity, which beats Discord's own
+// `.theme-*` declarations without !important.
+// ============================================================================
+@use "variables" as *;
+
+// `:root` covers the no-theme-class case, but must not match in dark mode
+// (html carries the .theme-* class) or light colours would leak into dark.
+$light: ":is(:root:not(.theme-dark, .theme-darker, .theme-midnight), .theme-light):not(#w7-never)";
+$dark:  ":is(.theme-dark, .theme-darker, .theme-midnight):not(#w7-never)";
+
+// ===========================================================================
+// Both modes
+// ===========================================================================
+:is(:root, .theme-light, .theme-dark, .theme-darker, .theme-midnight, .custom-theme-background):not(#w7-never) {
+  --font-primary: #{$font-primary};
+  --font-headline: #{$font-primary};
+  --font-code: #{$font-mono};
+  --primitive-typography-family-dm-sans: #{$font-primary};
+  --primitive-typography-family-rethink-sans: #{$font-primary};
+
+  // Windows 7's small corners
+  --w7a-radius: 3px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  // Neutralise Nitro client themes: `initial` makes Discord fall back to the
+  // plain colour in var(--background-gradient-x, …)
+  --background-gradient-app-frame: initial;
+  --background-gradient-chat: initial;
+  --background-gradient-highest: initial;
+  --background-gradient-higher: initial;
+  --background-gradient-high: initial;
+  --background-gradient-low: initial;
+  --background-gradient-lower: initial;
+  --background-gradient-lowest: initial;
+  --custom-theme-base-color-amount: 0%;
+  --custom-theme-text-color-amount: 0%;
+  --custom-theme-border-color-amount: 0%;
+
+  // Caption buttons (the same in light and dark Aero frames)
+  --w7a-caption-border: rgba(0, 0, 0, 0.55);
+  --w7a-caption-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --w7a-caption-bg: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25) 45%, rgba(0, 0, 0, 0.08) 50%, rgba(255, 255, 255, 0.2)), rgba(110, 150, 190, 0.45);
+  --w7a-caption-hover-bg: linear-gradient(rgba(255, 255, 255, 0.6), rgba(160, 220, 255, 0.45) 45%, rgba(40, 140, 220, 0.55) 50%, rgba(120, 210, 255, 0.7)), #2f7fc4;
+  --w7a-caption-active-bg: linear-gradient(rgba(255, 255, 255, 0.35), rgba(80, 160, 220, 0.4) 45%, rgba(10, 80, 150, 0.6) 50%, rgba(60, 150, 220, 0.6)), #1e5f96;
+  --w7a-caption-close-bg: linear-gradient(#e8a99b, #d88370 45%, #c74b31 50%, #d77a62);
+  --w7a-caption-close-hover-bg: linear-gradient(#f6c3b4, #ee8a73 45%, #e0412a 50%, #f08f6d);
+  --w7a-caption-close-active-bg: linear-gradient(#d1907f, #b9614d 45%, #a2321b 50%, #b65c45);
+  --w7a-unread: #3c7fb1;
+
+  // Push button faces, built from the per-state stops in each palette
+  // (n = normal, h = hover, p = pressed; the scroll bar thumb uses them too)
+  --w7a-btn-bg: linear-gradient(var(--w7a-btn-n1) 45%, var(--w7a-btn-n3) 45%, var(--w7a-btn-n4));
+  --w7a-btn-hover-bg: linear-gradient(var(--w7a-btn-h1) 45%, var(--w7a-btn-h3) 45%, var(--w7a-btn-h4));
+  --w7a-btn-active-bg: linear-gradient(var(--w7a-btn-p1), var(--w7a-btn-p2) 30% 50%, var(--w7a-btn-p3) 50%, var(--w7a-btn-p4));
+
+  // Discord's variables that simply follow the palette
+  --text-default: var(--w7a-text);
+  --text-subtle: var(--w7a-text-secondary);
+  --text-muted: var(--w7a-text-muted);
+  --text-link: var(--w7a-link);
+  --text-brand: var(--w7a-link);
+  --text-feedback-critical: var(--w7a-btn-danger-text);
+  --channels-default: var(--w7a-row-text);
+  --interactive-text-default: var(--w7a-row-text);
+  --interactive-text-hover: var(--w7a-item-sel-text);
+  --interactive-text-active: var(--w7a-item-sel-text);
+  --channel-icon: var(--w7a-glass-icon);
+  --icon-default: var(--w7a-glass-icon);
+  --icon-strong: var(--w7a-item-sel-text);
+  --interactive-background-hover: var(--background-mod-subtle);
+  --interactive-background-active: var(--background-mod-strong);
+  --interactive-background-selected: var(--background-mod-strong);
+  --message-background-hover: var(--w7a-message-hover);
+  --background-code: var(--w7a-code-bg);
+  --input-background-default: var(--w7a-input-bg);
+  --input-placeholder-text-default: var(--w7a-placeholder);
+  --border-muted: var(--border-subtle);
+  --spine-default: var(--w7a-tree-line);
+  --control-secondary-background-default: var(--w7a-btn-n3);
+  --control-secondary-background-hover: var(--w7a-btn-h3);
+  --control-secondary-background-active: var(--w7a-btn-p3);
+  --control-secondary-border-default: var(--w7a-btn-border);
+  --control-secondary-border-hover: var(--w7a-btn-hover-border);
+  --control-secondary-text-default: var(--w7a-btn-text);
+  --control-secondary-text-hover: var(--w7a-btn-text);
+  --control-secondary-text-active: var(--w7a-btn-text);
+  --reaction-text-default: var(--w7a-text);
+}
+
+// ===========================================================================
+// LIGHT — Windows 7 Aero. Never light text on a light surface.
+// ===========================================================================
+#{$light} {
+  color-scheme: light;
+
+  // Surfaces. The *-solid ones stay opaque with the glass add-on.
+  --w7a-app-bg:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 65%),
+    linear-gradient(160deg, #dcebf6, #c3d9e8 48%, #9db8ce);
+  --w7a-glass-solid:
+    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.35) 46%, rgba(235, 243, 250, 0.12) 48%, rgba(215, 232, 246, 0.45)),
+    linear-gradient(#d8e8f5, #b8d4e9);
+  --w7a-glass: var(--w7a-glass-solid);
+  --w7a-glass-border: #7fa5c2;
+  --w7a-glass-highlight: rgba(255, 255, 255, 0.95);
+  --w7a-glass-text: #0f2537;
+  --w7a-glass-glow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.8);
+  --w7a-glass-icon: #2b4b66;
+  --w7a-guilds-bg: linear-gradient(#d9e6f2, #c3d7e8);
+  --w7a-sidebar-bg: linear-gradient(#f0f4f8, #e3ecf3);
+  --w7a-members-bg: linear-gradient(#f9fbfd, #edf3f7);
+  --w7a-panel-bg: linear-gradient(#e7f0f6, #d4e3ef);
+  --w7a-pane-border: #9fb9ce;
+  --w7a-window-solid: #ffffff;
+  --w7a-window-bg: var(--w7a-window-solid);
+
+  // Text
+  --w7a-text: #1e1e1e;
+  --w7a-text-secondary: #454545;
+  --w7a-text-muted: #555555;
+  --w7a-row-text: #253849;
+  --w7a-heading: #0f2537;
+  --w7a-group: #003399;
+  --w7a-group-rule: #c9d8e5;
+  --w7a-link: #0066cc;
+
+  // Explorer list items
+  --w7a-item-hover-bg: linear-gradient(#fbfdff, #eaf4fb);
+  --w7a-item-hover-border: #b8d6fb;
+  --w7a-item-sel-bg: linear-gradient(#e4f1fb, #cbe4f7);
+  --w7a-item-sel-border: #7da2ce;
+  --w7a-item-sel-text: #0c3358;
+
+  // TreeView
+  --w7a-tree-line: #a0a0a0;
+  --w7a-tree-box-bg: linear-gradient(#f2f2f2 45%, #ebebeb 45%, #cfcfcf);
+  --w7a-tree-box-border: #919191;
+  --w7a-tree-glyph: #4b63a7;
+
+  // Push buttons (7.css / Windows 7 values)
+  --w7a-btn-n1: #f2f2f2; --w7a-btn-n3: #ebebeb; --w7a-btn-n4: #cfcfcf;
+  --w7a-btn-h1: #eaf6fd; --w7a-btn-h3: #bee6fd; --w7a-btn-h4: #a7d9f5;
+  --w7a-btn-p1: #e5f4fc; --w7a-btn-p2: #c4e5f6; --w7a-btn-p3: #98d1ef; --w7a-btn-p4: #68b3db;
+  --w7a-btn-border: #707070;
+  --w7a-btn-hover-border: #3c7fb1;
+  --w7a-btn-active-border: #2c628b;
+  --w7a-btn-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  --w7a-btn-active-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), inset -1px 1px 0 rgba(0, 0, 0, 0.07);
+  --w7a-btn-text: #000000;
+  --w7a-btn-danger-text: #b32424;
+  --w7a-btn-disabled-bg: #f4f4f4;
+  --w7a-btn-disabled-border: #adb2b5;
+  --w7a-btn-disabled-text: #838383;
+
+  // Text boxes
+  --w7a-input-bg: #ffffff;
+  --w7a-input-border: #abadb3 #dbdfe6 #e3e9ef #e2e3ea;
+  --w7a-input-hover-border: #5794bf #b7d5ea #c7e2f1 #c5daed;
+  --w7a-input-focus-border: #3d7bad #a4c9e3 #b7d9ed #b5cfe7;
+  --w7a-input-text: #000000;
+  --w7a-placeholder: #6d6d6d;
+
+  // Menus, dialogs, tooltips
+  --w7a-menu-bg: #f0f0f0;
+  --w7a-menu-border: #979797;
+  --w7a-dialog-footer-bg: #f0f0f0;
+  --w7a-dialog-footer-border: #dfdfdf;
+  --w7a-tip-bg: linear-gradient(#ffffff, #e4e5f0);
+  --w7a-tip-mid: #f1f2f7;
+  --w7a-tip-border: #767676;
+  --w7a-tip-text: #4c4c4c;
+
+  // Messages
+  --w7a-message-hover: rgba(195, 222, 243, 0.22);
+  --w7a-mention-bg: linear-gradient(90deg, rgba(255, 214, 94, 0.28), rgba(255, 214, 94, 0.08));
+  --w7a-mention-bar: #d4a535;
+  --w7a-code-bg: #f7f9fb;
+  --w7a-code-border: #abadb3;
+  --w7a-code-text: #1e1e1e;
+  --w7a-inline-code-text: #174e76;
+  --w7a-quote-bg: #f4f8fb;
+  --w7a-quote-bar: #3c7fb1;
+  --w7a-pill-bg: linear-gradient(#ffffff, #eef4f8);
+  --w7a-selection-bg: #b7d9f0;
+  --w7a-selection-text: #0e2638;
+
+  // Scroll bars
+  --w7a-sb-track: #f0f0f0;
+  --w7a-sb-thumb-border: #8e8f8f;
+  --w7a-sb-grip-v: #{sb-grip(v, "8b8b8b", "ffffff")};
+  --w7a-sb-grip-h: #{sb-grip(h, "8b8b8b", "ffffff")};
+  --w7a-sb-arrow-up: #{sb-arrow(up, "333333")};
+  --w7a-sb-arrow-down: #{sb-arrow(down, "333333")};
+  --w7a-sb-arrow-left: #{sb-arrow(left, "333333")};
+  --w7a-sb-arrow-right: #{sb-arrow(right, "333333")};
+
+  // Discord's variables
+  --background-base-lowest: #ffffff;
+  --background-base-lower: #f8f8f8;
+  --background-base-low: #f3f3f3;
+  --background-surface-high: #f7f8fa;
+  --background-surface-higher: #eceff2;
+  --background-surface-highest: #e2e6ea;
+  --background-mod-muted: rgba(70, 145, 205, 0.06);
+  --background-mod-subtle: rgba(70, 145, 205, 0.1);
+  --background-mod-normal: rgba(70, 145, 205, 0.16);
+  --background-mod-strong: rgba(70, 145, 205, 0.22);
+  --app-frame-background: #d9e6f2;
+  --app-frame-border: #9fb9ce;
+  --chat-background-default: #ffffff;
+  --modal-background: #ffffff;
+  --card-background-default: #fbfcfd;
+  --text-strong: #000000;
+  --icon-muted: #5e7488;
+  --icon-subtle: #486581;
+  --border-subtle: #c8d3dd;
+  --border-normal: #a9b4be;
+  --border-strong: #707070;
+  --input-border-default: #abadb3;
+}
+
+// ===========================================================================
+// DARK — dark Aero glass (Windows 7 taskbar)
+// ===========================================================================
+#{$dark} {
+  color-scheme: dark;
+
+  // Surfaces
+  --w7a-app-bg:
+    radial-gradient(ellipse at 50% 0%, rgba(90, 150, 210, 0.25), rgba(90, 150, 210, 0) 65%),
+    linear-gradient(160deg, #1b2a3a, #121c27 60%, #0c131b);
+  --w7a-glass-solid:
+    linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07) 46%, rgba(255, 255, 255, 0) 48%, rgba(255, 255, 255, 0.05)),
+    linear-gradient(#2a4561, #172a3d);
+  --w7a-glass: var(--w7a-glass-solid);
+  --w7a-glass-border: #0a121a;
+  --w7a-glass-highlight: rgba(255, 255, 255, 0.18);
+  --w7a-glass-text: #ffffff;
+  // no dark halo: a blurred black shadow behind white text reads as a smudge
+  --w7a-glass-glow: none;
+  --w7a-glass-icon: #c9dbea;
+  --w7a-guilds-bg: linear-gradient(#1a2836, #111b25);
+  --w7a-sidebar-bg: linear-gradient(#1d2a37, #17222d);
+  --w7a-members-bg: linear-gradient(#1b2733, #16202a);
+  --w7a-panel-bg: linear-gradient(#2b3d50, #1c2a38);
+  --w7a-pane-border: #0b1218;
+  --w7a-window-solid: #1a232d;
+  --w7a-window-bg: var(--w7a-window-solid);
+
+  // Text
+  --w7a-text: #e4ebf2;
+  --w7a-text-secondary: #b4c2cf;
+  --w7a-text-muted: #9aaaba;
+  --w7a-row-text: #c3d0dc;
+  --w7a-heading: #ffffff;
+  --w7a-group: #8cc6f5;
+  --w7a-group-rule: #2c3d4f;
+  --w7a-link: #6cb8ff;
+
+  // Explorer list items
+  --w7a-item-hover-bg: linear-gradient(rgba(120, 180, 240, 0.16), rgba(120, 180, 240, 0.08));
+  --w7a-item-hover-border: rgba(130, 190, 250, 0.4);
+  --w7a-item-sel-bg: linear-gradient(rgba(95, 165, 235, 0.42), rgba(55, 125, 205, 0.3));
+  --w7a-item-sel-border: #4f8ec9;
+  --w7a-item-sel-text: #ffffff;
+
+  // TreeView
+  --w7a-tree-line: rgba(255, 255, 255, 0.32);
+  --w7a-tree-box-bg: linear-gradient(#4b5663 45%, #3b4550 45%, #2c343e);
+  --w7a-tree-box-border: #7d8a98;
+  --w7a-tree-glyph: #a9d2ff;
+
+  // Push buttons
+  --w7a-btn-n1: #4b5663; --w7a-btn-n3: #3b4550; --w7a-btn-n4: #2c343e;
+  --w7a-btn-h1: #41759d; --w7a-btn-h3: #2d5e86; --w7a-btn-h4: #244f72;
+  --w7a-btn-p1: #1d3b55; --w7a-btn-p2: #26506f; --w7a-btn-p3: #1d4566; --w7a-btn-p4: #163a57;
+  --w7a-btn-border: #0e1318;
+  --w7a-btn-hover-border: #5aa0d8;
+  --w7a-btn-active-border: #3f7fb3;
+  --w7a-btn-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --w7a-btn-active-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px 1px 0 rgba(0, 0, 0, 0.2);
+  --w7a-btn-text: #f2f6fa;
+  --w7a-btn-danger-text: #ff9b9b;
+  --w7a-btn-disabled-bg: #2a3038;
+  --w7a-btn-disabled-border: #20252b;
+  --w7a-btn-disabled-text: #7d8894;
+
+  // Text boxes
+  --w7a-input-bg: #0f161e;
+  --w7a-input-border: #05090d #2a3744 #2e3d4c #2a3744;
+  --w7a-input-hover-border: #3f7fb3 #2d4f6d #2d4f6d #2d4f6d;
+  --w7a-input-focus-border: #5aa0d8 #3f7fb3 #3f7fb3 #3f7fb3;
+  --w7a-input-text: #e9eff5;
+  --w7a-placeholder: #8796a5;
+
+  // Menus, dialogs, tooltips
+  --w7a-menu-bg: #1f2a35;
+  --w7a-menu-border: #0b1117;
+  --w7a-dialog-footer-bg: #161e27;
+  --w7a-dialog-footer-border: #0e151c;
+  --w7a-tip-bg: linear-gradient(#2c3a48, #1d2732);
+  --w7a-tip-mid: #25313d;
+  --w7a-tip-border: #0b1117;
+  --w7a-tip-text: #e4ebf2;
+
+  // Messages
+  --w7a-message-hover: rgba(110, 170, 230, 0.07);
+  --w7a-mention-bg: linear-gradient(90deg, rgba(240, 190, 60, 0.18), rgba(240, 190, 60, 0.04));
+  --w7a-mention-bar: #e0b040;
+  --w7a-code-bg: #10171f;
+  --w7a-code-border: #2c3a48;
+  --w7a-code-text: #d8e2ec;
+  --w7a-inline-code-text: #9fd0ff;
+  --w7a-quote-bg: rgba(110, 170, 230, 0.07);
+  --w7a-quote-bar: #4f8ec9;
+  --w7a-pill-bg: linear-gradient(#2b3a49, #1f2a35);
+  --w7a-selection-bg: #2f6ea5;
+  --w7a-selection-text: #ffffff;
+
+  // Scroll bars
+  --w7a-sb-track: #18212b;
+  --w7a-sb-thumb-border: #0e1318;
+  --w7a-sb-grip-v: #{sb-grip(v, "1a222b", "6b7785")};
+  --w7a-sb-grip-h: #{sb-grip(h, "1a222b", "6b7785")};
+  --w7a-sb-arrow-up: #{sb-arrow(up, "c9d4df")};
+  --w7a-sb-arrow-down: #{sb-arrow(down, "c9d4df")};
+  --w7a-sb-arrow-left: #{sb-arrow(left, "c9d4df")};
+  --w7a-sb-arrow-right: #{sb-arrow(right, "c9d4df")};
+
+  // Discord's variables: blue-slate instead of neutral grey
+  --background-base-lowest: #121a23;
+  --background-base-lower: #18212b;
+  --background-base-low: #1d2833;
+  --background-surface-high: #212d39;
+  --background-surface-higher: #263441;
+  --background-surface-highest: #2c3b4a;
+  --background-mod-muted: rgba(110, 170, 230, 0.06);
+  --background-mod-subtle: rgba(110, 170, 230, 0.1);
+  --background-mod-normal: rgba(110, 170, 230, 0.15);
+  --background-mod-strong: rgba(110, 170, 230, 0.2);
+  --app-frame-background: #111a23;
+  --app-frame-border: #0b1218;
+  --chat-background-default: #18212b;
+  --modal-background: #1d2731;
+  --card-background-default: #1f2a35;
+  --text-strong: #ffffff;
+  --icon-muted: #8fa1b3;
+  --icon-subtle: #b4c2cf;
+  --border-subtle: #2c3a48;
+  --border-normal: #3a4a5a;
+  --border-strong: #4a5d70;
+  --input-border-default: #2a3744;
+}

@@ -1,0 +1,158 @@
+// ============================================================================
+// Chrome — window frame: title bar, caption buttons, server rail, panes,
+// user panel. Only colours and borders; Discord keeps its own layout.
+// ============================================================================
+@use "variables" as *;
+
+#app-mount {
+  background: var(--w7a-app-bg);
+  color: var(--text-default);
+}
+
+// #app-mount paints the Aero frame once; Discord's full-window layers would
+// cover it
+#app-mount :is(#{cls(app)}, #{cls(bg)}) {
+  background: transparent;
+}
+
+// ---------------------------------------------------------------------------
+// Title bar and page header — Aero glass
+// (only <section class="title_…">: `.title_` alone also matches list headings)
+// ---------------------------------------------------------------------------
+#app-mount :is([data-window-chrome], #{cls(titleBar)}, section#{cls(title)}) {
+  background: var(--w7a-glass);
+  border-bottom: 1px solid var(--w7a-glass-border);
+  box-shadow: inset 0 1px 0 var(--w7a-glass-highlight);
+  color: var(--w7a-glass-text);
+  text-shadow: var(--w7a-glass-glow);
+
+  // Discord fades the title into its own background, which smears the glass
+  #{cls(children)}::after {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Caption buttons — hang flush from the top edge, close is wide and red
+// ---------------------------------------------------------------------------
+#app-mount [data-window-chrome] > #{cls(trailing)} {
+  align-self: stretch;
+}
+
+#app-mount #{cls(winButtons)} {
+  align-self: flex-start;
+  gap: 0;
+  margin-inline-end: 6px;
+
+  &::before {
+    display: none; // Discord's divider line
+  }
+}
+
+#app-mount #{cls(winButton)} {
+  width: 27px;
+  height: 20px;
+  color: #ffffff;
+  background: var(--w7a-caption-bg);
+  border: solid var(--w7a-caption-border);
+  border-width: 0 1px 1px 0;
+  box-shadow: var(--w7a-caption-shadow);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    // outline that keeps the white glyph readable on light glass
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 1px;
+    paint-order: stroke;
+  }
+
+  &:first-child {
+    border-left-width: 1px;
+    border-bottom-left-radius: 5px;
+  }
+
+  &:last-child {
+    width: 45px;
+    background: var(--w7a-caption-close-bg);
+    border-bottom-right-radius: 5px;
+  }
+
+  &:hover { background: var(--w7a-caption-hover-bg); }
+  &:active { background: var(--w7a-caption-active-bg); }
+  &:last-child:hover { background: var(--w7a-caption-close-hover-bg); }
+  &:last-child:active { background: var(--w7a-caption-close-active-bg); }
+}
+
+// ---------------------------------------------------------------------------
+// Server rail
+// ---------------------------------------------------------------------------
+// Widened so the 17px scroll bar sits clear of the icons. The variable is
+// widened globally (Discord's sidebar calc()s use it) and set back inside the
+// rail, so rows and folders keep Discord's own geometry.
+$guild-column: calc(var(--guildbar-avatar-size) + var(--custom-guild-list-padding) * 2);
+
+:is(:root, .refresh-fast-follow-avatars):not(#w7-never) {
+  --custom-guild-list-width: calc(#{$guild-column} + 15px);
+}
+
+#app-mount #{cls(guilds)} {
+  --background-base-lowest: transparent;
+  background: var(--w7a-guilds-bg);
+  border-right: 1px solid var(--w7a-pane-border);
+  mask: none; // Discord's fade-out would also fade the scroll bar's arrow
+  // End at the user panel; Discord runs its lists 16px underneath it, which
+  // would hide the bottom arrow
+  margin-bottom: calc(var(--custom-app-panels-height, 0px) + var(--space-xs));
+
+  > * {
+    --custom-guild-list-width: #{$guild-column};
+  }
+
+  // Always shown, full height, so it doesn't jump as folders open and close
+  :is(#{cls(thin, auto)}) {
+    flex: 1 1 auto !important;
+    overflow: hidden scroll !important;
+    padding-top: 6px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Channel / DM pane, member list — Explorer panes. The lists inside paint
+// themselves with these Discord variables, so clearing them shows the pane.
+// ---------------------------------------------------------------------------
+#app-mount #{cls(sidebarList)} {
+  --background-base-lowest: transparent;
+  box-sizing: border-box;
+  padding-bottom: 16px; // end at the user panel, as above
+  background: var(--w7a-sidebar-bg);
+  border-right: 1px solid var(--w7a-pane-border);
+}
+
+// Settings navigation
+#app-mount aside#{cls(sidebar)} {
+  background: var(--w7a-sidebar-bg);
+}
+
+// Discord's strip along the bottom of the sidebar
+#app-mount #{cls(sidebar)}::after {
+  background: transparent;
+}
+
+#app-mount #{cls(membersWrap)} {
+  --custom-channel-members-bg: transparent;
+  background: var(--w7a-members-bg);
+}
+
+// ---------------------------------------------------------------------------
+// Client area and user panel
+// ---------------------------------------------------------------------------
+#app-mount :is(#{cls(chatContent, page, tabBody)}) {
+  background: var(--w7a-window-bg);
+}
+
+#app-mount #{cls(panels)} {
+  background: var(--w7a-panel-bg);
+  border: 1px solid var(--w7a-pane-border);
+  box-shadow: inset 0 1px 0 var(--w7a-glass-highlight);
+}

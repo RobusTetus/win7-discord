@@ -1,279 +1,159 @@
 // ============================================================================
-// Controls — Windows 7 push buttons, command-bar tabs, text boxes, scrollbars
+// Controls — push buttons, text boxes, scroll bars
 //
-// Buttons reproduce the real Windows 7 / 7.css push button: a two-tone glossy
-// gradient, 3px radius, dark border and 1px inner white bevel. Buttons always
-// render in the *unfocused* state: no cyan default-button glow and no dotted
-// focus rectangle. Windows 7 had no coloured buttons: destructive and positive
-// actions are the same push button with coloured text.
-//
-// State animation follows Windows 7's theme transitions:
-//   normal → hot      quick fade to the blue face      (--w7a-btn-fade-in)
-//   hot → normal      slow fade back out                (--w7a-btn-fade-out)
-//   hot → pressed     instant
-//   pressed → hot     quick fade on release             (--w7a-btn-fade-in)
-// CSS can't interpolate between two gradients, so the face is one gradient
-// built from registered colour properties (--w7b-*) and those are animated.
-// Transitions use the timing of the state being *entered*, which is what
-// makes fade-in and fade-out differ.
+// Buttons follow Windows 7: never drawn focused, no coloured buttons,
+// destructive actions use red text. Hover fades in quickly and out slowly,
+// pressed is instant.
 // ============================================================================
 @use "variables" as *;
 
-@property --w7b-c1 { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@property --w7b-c2 { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@property --w7b-c3 { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@property --w7b-c4 { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@property --w7b-split { syntax: "<percentage>"; inherits: false; initial-value: 45%; }
+// Discord's two button components. Starting with the tag keeps these rules
+// cheap: the browser skips them for every other element.
+$button: '#app-mount button#{cls(lookFilled, lookOutlined, primary, secondary, critical-primary, critical-secondary, active, expressive, overlay-primary, overlay-secondary)}:not(#w7-never)';
 
-// Discord's two button systems:
-//   classic  : .button_ .lookFilled_ .colorBrand_ / colorPrimary_ / colorRed_ …
-//   mana     : <button class="button_ primary_ | secondary_ | critical-primary_ …">
-$classic: '[class*="lookFilled_"], [class*="lookOutlined_"]';
-$mana: 'button#{cls(button)}:is(#{cls(primary, secondary, critical-primary, critical-secondary, active, expressive, overlay-primary, overlay-secondary)})';
-// One-off buttons Discord paints with its --control-* button tokens instead
-// of the Button component (reaction "+", profile/activity actions, store,
-// forum sort/tags, stream "Watch", account switcher, popout footers …)
-$custom-buttons: '#{cls(addReactButton, activityActionButton, activityActionButtonDanger, accountButtonInner, footerButtonPrimary, footerButtonSecondary, sortDropdown, tagsButton, watchButton, grayButton, greenButton, publishButton, wishlistButton, bannerButton, utilityButton)}, :is(button, [role="button"])#{cls(actionButton)}';
+// Buttons Discord builds one by one. No fade: their own ::before may be taken.
+$one-off: '#app-mount #{cls(addReactButton, activityActionButton, activityActionButtonDanger, accountButtonInner, footerButtonPrimary, footerButtonSecondary, sortDropdown, tagsButton, watchButton, publishButton, wishlistButton, bannerButton, utilityButton)}:not(#w7-never)';
 
-@mixin push-button {
-  @include aero-face(n);
-  background: $aero-face-bg !important;
-  border: 1px solid var(--w7a-btn-border) !important;
-  border-radius: var(--w7a-radius) !important;
-  box-shadow: var(--w7a-btn-shadow) !important;
-  color: var(--w7a-btn-text) !important;
-  font-weight: 400 !important;
-  text-shadow: none !important;
-  transition: fade($fade-out) !important;
+// Push buttons that stay pressed: Friends page tabs, and the DM sidebar's
+// Friends / Nitro / Shop rows (conversations stay list items)
+$tab: '#app-mount #{cls(topPill)} [role="tab"]:not(#w7-never)';
+$nav: '#app-mount #{cls(linkButton)}#{cls(interactive)}:not(#w7-never)';
 
-  // Discord colours the label via nested spans / svgs
-  :is(#{cls(contents)}, #{cls(buttonChildrenWrapper)}, #{cls(buttonChildren)}, svg) {
-    color: inherit !important;
+#{$button}, #{$one-off}, #{$tab}, #{$nav} {
+  background: var(--w7a-btn-bg);
+  border: 1px solid var(--w7a-btn-border);
+  border-radius: var(--w7a-radius);
+  box-shadow: var(--w7a-btn-shadow);
+  color: var(--w7a-btn-text);
+}
+
+#{$one-off}:hover {
+  background: var(--w7a-btn-hover-bg);
+  border-color: var(--w7a-btn-hover-border);
+}
+
+// The hover face is a ready-made layer whose opacity fades, so the button
+// itself isn't redrawn. `isolation` keeps it above the face, below the label.
+#{$button}, #{$tab}, #{$nav} {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--w7a-btn-hover-bg);
+    border: 1px solid var(--w7a-btn-hover-border);
+    border-radius: inherit;
+    box-shadow: var(--w7a-btn-shadow);
+    opacity: 0;
+    transition: opacity var(--w7a-btn-fade-out, 1s) ease-out;
+    pointer-events: none;
   }
 
-  // Never draw the focused / default look
-  &:is(:focus, :focus-visible, :focus-within) {
-    outline: none !important;
-  }
-
-  &:hover:not(:disabled, [aria-disabled="true"]) {
-    @include aero-face(h);
-    border-color: var(--w7a-btn-hover-border) !important;
-    transition: fade($fade-in) !important;
-  }
-
-  &:active:not(:disabled, [aria-disabled="true"]) {
-    @include aero-face(p);
-    border-color: var(--w7a-btn-active-border) !important;
-    box-shadow: var(--w7a-btn-active-shadow) !important;
-    transition: none !important;
-  }
-
-  &:is(:disabled, [aria-disabled="true"]) {
-    background: var(--w7a-btn-disabled-bg) !important;
-    border-color: var(--w7a-btn-disabled-border) !important;
-    box-shadow: none !important;
-    color: var(--w7a-btn-disabled-text) !important;
-    opacity: 1 !important;
+  &:hover::before {
+    opacity: 1;
+    transition-duration: var(--w7a-btn-fade-in, 0.2s);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Push buttons (primary actions included — no default-button glow)
-// ---------------------------------------------------------------------------
-#app-mount :is(#{$classic}, #{$mana}, #{$custom-buttons}) {
-  @include push-button;
-}
+// Pressed, and toggles that are on
+#{$button}:active,
+#{$one-off}:active,
+#{$tab}:is(:active, [aria-selected="true"]),
+#{$nav}:is(:active, #{cls(interactiveSelected)}) {
+  background: var(--w7a-btn-active-bg);
+  border-color: var(--w7a-btn-active-border);
+  box-shadow: var(--w7a-btn-active-shadow);
 
-// "Expressive" (Nitro) buttons paint a glowing fill / Rive animation in
-// wrappers around the button: keep only the push-button face
-#app-mount #{cls(expressiveWrapper)} :is(#{cls(expressiveFill, expressiveBackground, expressiveHoverContainer)}) {
-  background: transparent !important;
-  filter: none !important;
-  box-shadow: none !important;
-}
-
-#app-mount #{cls(expressiveWrapper)} #{cls(expressiveRive)} {
-  display: none !important;
-}
-
-// Destructive / positive actions → same button, coloured label
-#app-mount :is(
-  [class*="colorRed_"],
-  [class*="colorDanger_"],
-  button#{cls(button)}#{cls(critical-primary, critical-secondary)}
-):is(#{$classic}, button) {
-  color: var(--w7a-btn-danger-text) !important;
-}
-
-#app-mount #{cls(activityActionButtonDanger)} {
-  color: var(--w7a-btn-danger-text) !important;
-}
-
-#app-mount [class*="colorGreen_"]:is(#{$classic}) {
-  color: var(--w7a-btn-positive-text) !important;
-}
-
-// Link-look and icon-only buttons stay flat (Win7 hyperlinks / toolbar icons)
-
-// ---------------------------------------------------------------------------
-// Toggle buttons — push buttons that stay pressed while selected:
-// Friends page tabs (Online / All / Pending …) and the DM sidebar's nav
-// links (Friends, Nitro, Shop, Quests). The DM conversation rows below them
-// keep the Explorer list look (_channels.scss).
-// ---------------------------------------------------------------------------
-@mixin toggle-button($selected) {
-  @include push-button;
-
-  :is(a, #{cls(name)}, #{cls(content)}, #{cls(avatar)}, svg) {
-    color: inherit !important;
-  }
-
-  &#{$selected},
-  &#{$selected}:hover {
-    @include aero-face(p);
-    border-color: var(--w7a-btn-active-border) !important;
-    box-shadow: var(--w7a-btn-active-shadow) !important;
-    transition: none !important;
+  &::before {
+    opacity: 0;
+    transition: none;
   }
 }
 
-#app-mount #{cls(topPill)} #{cls(item)} {
-  @include toggle-button(cls(selected));
+#{$button}:is(:disabled, [aria-disabled="true"]) {
+  background: var(--w7a-btn-disabled-bg);
+  border-color: var(--w7a-btn-disabled-border);
+  box-shadow: none;
+  color: var(--w7a-btn-disabled-text);
+  opacity: 1;
+
+  &::before {
+    content: none;
+  }
 }
 
-#app-mount #{cls(privateChannels)} #{$dm-nav-button} {
-  @include toggle-button(cls(interactiveSelected, selected));
+// Destructive actions: red text
+#{$button}#{cls(colorRed, critical-primary, critical-secondary)}:enabled,
+#{$one-off}#{cls(activityActionButtonDanger)} {
+  color: var(--w7a-btn-danger-text);
+}
+
+// Labels and icons Discord colours separately
+#{$button} #{cls(contents, buttonChildrenWrapper)},
+#{$nav} #{cls(link, linkButtonIcon)} {
+  color: inherit;
+}
+
+#{$nav} {
   margin-bottom: 2px;
 }
 
-// Discord's filter tabs (pills with aria-selected) → toggle buttons
-#app-mount #{cls(filterTabs)} #{cls(filterTab)} {
-  @include toggle-button('[aria-selected="true"]');
-}
-
-// "Add Friend" is a tab-styled primary action → push button
-#app-mount #{cls(tabBar)} #{cls(addFriend)} {
-  @include push-button;
+// Nitro buttons: drop the glow and animation around the push button
+#app-mount #{cls(expressiveFill, expressiveBackground, expressiveHoverContainer, expressiveRive)} {
+  display: none;
 }
 
 // ---------------------------------------------------------------------------
-// Text boxes — Windows 7 sunken text box (darker top-left edge)
+// Text boxes — sunken, with a darker top edge
 // ---------------------------------------------------------------------------
 #app-mount :is(
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="search"],
-  input[type="number"],
-  input[type="url"],
+  input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="number"], [type="url"]),
   textarea,
-  #{cls(searchBarComponent)},
-  #{cls(inputWrapper)} > #{cls(input)}
+  #{cls(channelTextArea)}
 ) {
-  font-family: var(--font-primary);
   background: var(--w7a-input-bg);
   border: 1px solid;
   border-color: var(--w7a-input-border);
   border-radius: 2px;
-  box-shadow: none;
   color: var(--w7a-input-text);
-  transition: border-color 0.3s;
 
-  &:hover {
-    border-color: var(--w7a-input-hover-border);
-  }
-
-  &:focus,
-  &:focus-within {
-    outline: none;
-    border-color: var(--w7a-input-focus-border);
-  }
-
-  &::placeholder {
-    color: var(--w7a-placeholder);
-    font-style: italic;
-  }
+  &:hover { border-color: var(--w7a-input-hover-border); }
+  &:is(:focus, :focus-within) { border-color: var(--w7a-input-focus-border); }
+  &::placeholder { color: var(--w7a-placeholder); }
 }
 
-// Inputs nested in an already-styled box must not draw a second box
-#app-mount :is(#{cls(searchBarComponent)}, #{cls(channelTextArea)}, #{cls(searchBar)} #{cls(inner)}) :is(input, textarea) {
+// Boxes inside boxes: only the outer one is drawn
+#app-mount :is(#{cls(searchBarComponent, channelTextArea)}) :is(input, textarea, #{cls(scrollableContainer)}) {
   background: transparent;
   border: 0;
 }
 
-// ---------------------------------------------------------------------------
-// Message Compose Area — Windows 7 text box
-// ---------------------------------------------------------------------------
-#app-mount #{cls(channelTextArea)} {
-  background: var(--w7a-input-bg) !important;
-  border: 1px solid;
-  border-color: var(--w7a-input-border) !important;
-  border-radius: var(--w7a-radius);
-  box-shadow: none;
-
-  &:focus-within {
-    border-color: var(--w7a-input-focus-border) !important;
-  }
-
-  // Inner wrappers paint their own background — let ours show
-  :is(#{cls(scrollableContainer)}, #{cls(inner)}) {
-    background: transparent !important;
-  }
-
-  #{cls(textArea)} {
-    color: var(--w7a-input-text);
-  }
-
-  #{cls(placeholder)} {
-    color: var(--w7a-placeholder) !important;
-    font-style: italic;
-  }
-
-  // Action buttons inside chat box (emoji, gift, sticker, gif)
-  #{cls(buttons)} :is(button, [role="button"]) {
-    color: var(--w7a-glass-icon);
-
-    &:hover {
-      color: var(--w7a-link);
-    }
-  }
+// Discord always shows this bar, even when there is nothing to scroll
+#app-mount #{cls(channelTextArea)} #{cls(scrollableContainer)} {
+  overflow-y: auto;
 }
 
 // ---------------------------------------------------------------------------
-// Scrollbars — Windows 7 Aero scroll bar
+// Scroll bars — 17px, arrow buttons at both ends, gripper thumb
 //
-// 17px bar: a track with a slightly darker leading edge, single arrow
-// buttons at both ends (just a glyph until hovered, then a push-button face)
-// and a push-button thumb with four grip grooves, which turns blue when hot
-// and pressed when dragged. Scrollbar pseudo-elements can't animate, so the
-// faces are static gradients built from the --w7a-btn-* stops.
+// Discord's scroller classes (`thin_`, `auto_`) out-specify a bare
+// ::-webkit-scrollbar rule, so the rules are repeated for them. `none_`
+// scrollers stay hidden.
 //
-// Discord's scroller classes (`thin_` 8px, `auto_` 16px pill with a 4px
-// transparent border) out-specify a bare ::-webkit-scrollbar rule, so the
-// same rules are repeated under `#app-mount` for those classes. `none_` and
-// other hidden scrollers keep their 0 width. `fade_` scrollers stay visible:
-// Windows 7 never hid its scroll bars.
-//
-// NOTE: don't set `scrollbar-color` / `scrollbar-width` globally — in
-// Chromium 121+ (Vesktop's Electron) any non-auto value on an element makes
-// it ignore all ::-webkit-scrollbar styling below. The few Discord scrollers
-// that use the standard properties are themed through the --scrollbar-*
-// tokens instead.
+// Don't set `scrollbar-color` / `scrollbar-width`: Chromium then ignores all
+// ::-webkit-scrollbar styling.
 // ---------------------------------------------------------------------------
-$sb-scrollers: "#app-mount #{cls(thin, auto)}";
-
 @function sb($part) {
-  @return "::-webkit-scrollbar#{$part}, #{$sb-scrollers}::-webkit-scrollbar#{$part}";
+  @return "::-webkit-scrollbar#{$part}, #app-mount #{cls(thin, auto)}::-webkit-scrollbar#{$part}";
 }
 
-// Thumb face for one state, running across the bar (`to right` on a
-// vertical bar, `to bottom` on a horizontal one)
+// Glossy face for one state (n, h, p), running across the bar
 @function sb-face($dir, $s) {
-  @return linear-gradient($dir,
-    var(--w7a-btn-#{$s}1) 45%,
-    var(--w7a-btn-#{$s}3) 45%,
-    var(--w7a-btn-#{$s}4));
+  @return linear-gradient($dir, var(--w7a-btn-#{$s}1) 45%, var(--w7a-btn-#{$s}3) 45%, var(--w7a-btn-#{$s}4));
 }
 
 #{sb("")} {
@@ -281,23 +161,11 @@ $sb-scrollers: "#app-mount #{cls(thin, auto)}";
   height: 17px;
 }
 
-#{sb("-track")},
-#{sb("-thumb")} {
-  background-clip: border-box;
-  visibility: visible;
-}
-
 #{sb("-track")} {
+  background: var(--w7a-sb-track);
   border: 0;
   border-radius: 0;
-}
-
-#{sb("-track:vertical")} {
-  background: linear-gradient(to right, var(--w7a-sb-track-edge), var(--w7a-sb-track) 20%);
-}
-
-#{sb("-track:horizontal")} {
-  background: linear-gradient(to bottom, var(--w7a-sb-track-edge), var(--w7a-sb-track) 20%);
+  visibility: visible;
 }
 
 #{sb("-corner")} {
@@ -305,63 +173,43 @@ $sb-scrollers: "#app-mount #{cls(thin, auto)}";
 }
 
 #{sb("-thumb")} {
+  background-clip: border-box;
   border: 1px solid var(--w7a-sb-thumb-border);
   border-radius: 3px;
   box-shadow: var(--w7a-btn-shadow);
   min-height: 17px;
   min-width: 17px;
+  visibility: visible;
 }
 
-@each $axis, $dir, $grip in (vertical, to right, v), (horizontal, to bottom, h) {
-  #{sb("-thumb:#{$axis}")} {
-    background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, n);
-  }
-
-  #{sb("-thumb:#{$axis}:hover")} {
-    background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, h);
-    border-color: var(--w7a-sb-thumb-hover-border);
-  }
-
-  #{sb("-thumb:#{$axis}:active")} {
-    background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, p);
-    border-color: var(--w7a-sb-thumb-active-border);
-  }
-}
-
-// Arrow buttons: one at each end (hide the "double button" variants)
-#{sb("-button")} {
+#{sb("-button:single-button")} {
   display: block;
+  width: 17px;
+  height: 17px;
   border: 1px solid transparent;
   border-radius: 3px;
 }
 
-#{sb("-button:vertical")} { height: 17px; }
-#{sb("-button:horizontal")} { width: 17px; }
-
-#{sb("-button:start:increment")},
-#{sb("-button:end:decrement")} {
-  display: none;
-}
-
-@each $axis, $dir, $btn, $arrow in
-  (vertical, to right, decrement, up),
-  (vertical, to right, increment, down),
-  (horizontal, to bottom, decrement, left),
-  (horizontal, to bottom, increment, right)
+@each $axis, $dir, $grip, $back, $forward in
+  (vertical, to right, v, up, down),
+  (horizontal, to bottom, h, left, right)
 {
-  #{sb("-button:#{$axis}:#{$btn}")} {
-    background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat;
-  }
+  @each $state, $face in ("", n), (":hover", h), (":active", p) {
+    #{sb("-thumb:#{$axis}#{$state}")} {
+      background: var(--w7a-sb-grip-#{$grip}) center no-repeat, sb-face($dir, $face);
+      @if $face != n { border-color: var(--w7a-btn-hover-border); }
+    }
 
-  #{sb("-button:#{$axis}:#{$btn}:hover")} {
-    background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat, sb-face($dir, h);
-    border-color: var(--w7a-sb-thumb-hover-border);
-    box-shadow: var(--w7a-btn-shadow);
-  }
-
-  #{sb("-button:#{$axis}:#{$btn}:active")} {
-    background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat, sb-face($dir, p);
-    border-color: var(--w7a-sb-thumb-active-border);
-    box-shadow: none;
+    // Arrow buttons are a bare glyph until hovered
+    @each $btn, $arrow in (decrement, $back), (increment, $forward) {
+      #{sb("-button:single-button:#{$axis}:#{$btn}#{$state}")} {
+        @if $face == n {
+          background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat;
+        } @else {
+          background: var(--w7a-sb-arrow-#{$arrow}) center no-repeat, sb-face($dir, $face);
+          border-color: var(--w7a-btn-hover-border);
+        }
+      }
+    }
   }
 }

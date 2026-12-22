@@ -1,0 +1,168 @@
+// ============================================================================
+// Lists — Explorer rows (channels, DMs, members, settings) and TreeView lines
+// ============================================================================
+@use "variables" as *;
+
+// ---------------------------------------------------------------------------
+// Explorer hover / selection boxes. The outline is an inset shadow: a border
+// would move the row's content.
+// ---------------------------------------------------------------------------
+#app-mount :is(
+  #{cls(containerDefault)} #{cls(link)},
+  #{cls(interactive)},
+  #{cls(member)},
+  [data-settings-sidebar-item] > [role="link"],
+  [data-list-item-id^="settings-sidebar___"]
+):hover {
+  background: var(--w7a-item-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--w7a-item-hover-border);
+  border-radius: var(--w7a-radius);
+}
+
+#app-mount :is(
+  #{cls(modeSelected)} #{cls(link)},
+  #{cls(link)}[aria-current="page"],
+  #{cls(interactiveSelected)},
+  [data-settings-sidebar-item] > [aria-current="page"],
+  [data-list-item-id^="settings-sidebar___"][aria-current]
+) {
+  // the extra ID keeps the selection on hover
+  &:not(#w7-never) {
+    background: var(--w7a-item-sel-bg);
+    box-shadow: inset 0 0 0 1px var(--w7a-item-sel-border);
+    border-radius: var(--w7a-radius);
+  }
+}
+
+#app-mount #{cls(membersGroup)} {
+  color: var(--w7a-group);
+  font-weight: 600;
+  box-shadow: inset 0 -1px 0 var(--w7a-group-rule);
+}
+
+// ---------------------------------------------------------------------------
+// Channel list — Windows 7 TreeView
+//
+// Discord's list is flat (categories and channels are sibling <li>s) and
+// virtualised (rows outside the view don't exist), so no row may depend on
+// its neighbours. Each channel draws one elbow from its own middle *up* to
+// the middle of the row above: rows join into one line, and the last one
+// ends in a └ by itself.
+// ---------------------------------------------------------------------------
+$tree-box: 9px;
+$tree-spine: 12px;    // x of the vertical line, from the <li>'s left edge
+$tree-link: 20px;     // extra indent of a channel row
+$tree-margin: 8px;    // Discord's own left margin on the row
+
+$category: '#{cls(mainContent)}[aria-expanded]';
+$channel: '#{cls(link)}[data-list-item-id^="channels___"]';
+
+#app-mount #{cls(wrapperCommon)} {
+  padding-inline-start: $tree-spine + 11px;
+}
+
+#app-mount #{$category} {
+  > svg {
+    display: none; // Discord's chevron
+  }
+
+  #{cls(name)} {
+    color: var(--w7a-text);
+    font-size: 12px;
+  }
+
+  // The +/− box: two 1px bars on a glossy square. z-index puts it above the
+  // first channel's elbow.
+  &::before {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    inset: calc(50% - #{$tree-box * 0.5}) auto auto ($tree-spine - 4px);
+    z-index: 1;
+    width: $tree-box;
+    height: $tree-box;
+    border: 1px solid var(--w7a-tree-box-border);
+    border-radius: 1px;
+    background:
+      linear-gradient(var(--w7a-tree-glyph) 0 0) center / 5px 1px no-repeat,
+      linear-gradient(var(--w7a-tree-glyph) 0 0) center / 1px var(--w7-plus, 5px) no-repeat,
+      var(--w7a-tree-box-bg);
+  }
+
+  &[aria-expanded="true"]::before {
+    --w7-plus: 0;
+  }
+}
+
+#app-mount #{$channel} {
+  margin-inline-start: $tree-link;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-50% - 2px) auto 50% ($tree-spine - $tree-link - $tree-margin);
+    width: $tree-link + $tree-margin - $tree-spine - 2px;
+    border: dotted var(--w7a-tree-line);
+    border-width: 0 0 1px 1px;
+    pointer-events: none;
+  }
+}
+
+// Threads have Discord's own connector
+#app-mount #{cls(typeThread)} #{$channel} {
+  margin-inline-start: 0;
+
+  &::after {
+    content: none;
+  }
+}
+
+// People in a voice channel sit between two channel rows: carry the line past
+#app-mount #{cls(containerDefault)} #{cls(listDefault)} {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -17px auto 0 $tree-spine;
+    border-left: 1px dotted var(--w7a-tree-line);
+    pointer-events: none;
+  }
+}
+
+#app-mount #{cls(containerDefault)} #{cls(unread)} {
+  background: var(--w7a-unread);
+}
+
+// ---------------------------------------------------------------------------
+// Settings navigation
+// ---------------------------------------------------------------------------
+#app-mount [data-list-id="settings-sidebar"] #{cls(sectionLabel)} {
+  color: var(--w7a-group);
+}
+
+// Sub-sections: the same elbows instead of Discord's sliding track
+#app-mount #{cls(subnav)} {
+  > :is(#{cls(track, thumbAnchor)}) {
+    visibility: hidden;
+  }
+
+  > [role="listitem"] {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(-50% - var(--space-md, 12px)) auto 50% -14px;
+      width: 10px;
+      border: dotted var(--w7a-tree-line);
+      border-width: 0 0 1px 1px;
+      pointer-events: none;
+    }
+  }
+
+  // The first line starts below the parent row, not in the middle of it
+  > #{cls(thumbAnchor)} + [role="listitem"]::before {
+    top: calc(var(--space-xs, 8px) * -1);
+  }
+}
